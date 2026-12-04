@@ -470,6 +470,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 3 Dec 2026 | **T15 scenario control blocked** until a design decision is recorded | §4.5 |
 | 3 Dec 2026 | **Validation failures split into fatal and row-level**; validation report displayed in the methodology panel (T10) | §5.2, §11, AD-13 |
 | 3 Dec 2026 | **The engine never rounds**; display to 1 d.p. is done by `format.ts` | §6.2 |
+| 4 Dec 2026 | **Scaffold on Next.js 16.5.0.** Tooling detail: Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader in `next.config.ts`, so there is no `postcss.config.mjs`. The starter's `cacheComponents` and `partialPrefetching` settings were removed to keep plain static pre-rendering (AD-2) | §3, AD-2, §16 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
