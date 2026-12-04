@@ -4,10 +4,12 @@ node_modules/
 # Next.js build output
 .next/
 out/
+build/
 
 # Environment files and secrets
 .env
 .env*
+*.pem
 
 # Vercel
 .vercel/
