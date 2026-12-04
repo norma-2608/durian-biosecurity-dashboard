@@ -21,7 +21,7 @@ export default function NotFound() {
       <p className="mt-6">
         <Link
           href="/"
-          className="inline-block rounded-md bg-forest-800 px-4 py-2 font-semibold text-white hover:bg-forest-700"
+          className="inline-block rounded-md bg-forest-800 px-4 py-2 font-semibold text-white hover:bg-forest-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
         >
           Back to the dashboard
         </Link>

@@ -32,8 +32,8 @@ export function SiteHeader({ active }: SiteHeaderProps) {
                     aria-current={isActive ? "page" : undefined}
                     className={
                       isActive
-                        ? "block rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-forest-800"
-                        : "block rounded-md px-3 py-1.5 text-sm font-medium text-forest-100 hover:bg-forest-700 hover:text-white"
+                        ? "block rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        : "block rounded-md px-3 py-1.5 text-sm font-medium text-forest-100 hover:bg-forest-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     }
                   >
                     {tab.label}
