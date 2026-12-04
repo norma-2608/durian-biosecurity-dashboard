@@ -28,10 +28,17 @@ function Placeholder({ id, title, className = "" }: PlaceholderProps) {
 export default function DashboardPage() {
   return (
     <>
+      {/* Lets keyboard users jump past the header and banner. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-forest-800 focus:outline-2 focus:outline-offset-2 focus:outline-forest-800"
+      >
+        Skip to content
+      </a>
       <SiteHeader active="dashboard" />
       <DemoDataBanner />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl focus:outline-none space-y-6 px-4 py-6 sm:px-6">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">
             Durian Biosecurity Dashboard
