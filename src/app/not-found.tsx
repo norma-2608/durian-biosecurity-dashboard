@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-12">
       <p className="text-sm font-bold tracking-[0.2em] text-forest-700">
         DURIAN BIOSECURITY
       </p>

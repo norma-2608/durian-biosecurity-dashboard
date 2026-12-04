@@ -1,6 +1,5 @@
 "use client"; // Error boundaries must be client components.
 
-import Link from "next/link";
 import { useEffect } from "react";
 
 type ErrorPageProps = {
@@ -15,7 +14,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-12">
       <p className="text-sm font-bold tracking-[0.2em] text-forest-700">
         DURIAN BIOSECURITY
       </p>
@@ -34,9 +33,6 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
         >
           Try again
         </button>
-        <Link href="/" className="font-semibold text-forest-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800">
-          Back to the dashboard
-        </Link>
       </div>
     </main>
   );
