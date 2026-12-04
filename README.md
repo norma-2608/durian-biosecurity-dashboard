@@ -6,7 +6,7 @@ A capstone Minimum Viable Product (MVP) for the proposed National Climate-Adapti
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) LTS (version 24 or later) and npm
+- [Node.js](https://nodejs.org/) 22.13 or later (the current LTS, Node.js 24, is recommended) and npm
 
 ## Commands
 
