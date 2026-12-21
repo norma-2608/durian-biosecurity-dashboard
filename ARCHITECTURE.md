@@ -524,8 +524,8 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `types/index.ts` | T2 (risk types) | T4 (dataset types), T13 (source types) | ☐ |
-| `risk-config.ts` | T2 | | ☐ |
+| `types/index.ts` | T2 (risk types) | T4 (dataset types), T13 (source types) | ☑ |
+| `risk-config.ts` | T2 | | ☑ |
 | `risk-engine.ts` | T3 | | ☐ |
 | `data-validation.ts` | T4 | T13 (`sources.json`) | ☐ |
 | `load-data.ts` | T5 | | ☐ |
@@ -542,8 +542,8 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `setup.test.ts` (runner check) | T1 | removed in T2 | ☐ |
-| `risk-config.test.ts` | T2 | | ☐ |
+| `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
+| `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☐ |
 | `data-validation.test.ts` | T4 | T13 (`sources.json` cases) | ☐ |
 
