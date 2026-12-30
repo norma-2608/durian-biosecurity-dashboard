@@ -17,7 +17,7 @@ const factorLabels = Object.fromEntries(
 
 // Runs at build time. A fatal data problem throws here and fails the build.
 export default function DashboardPage() {
-  const { areas, disease, assessmentPeriod, climate, metadata } =
+  const { areas, disease, assessmentPeriod, climate, metadata, report } =
     loadDashboardData();
   const metaOf = (id: DatasetId): DatasetMeta => {
     const meta = metadata.find(({ datasetId }) => datasetId === id);
@@ -42,12 +42,13 @@ export default function DashboardPage() {
         tabIndex={-1}
         className="mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6"
       >
-        {/* T10 adds the metadata and report. */}
         <Dashboard
           areas={areas}
           disease={disease}
           assessmentPeriod={assessmentPeriod}
           climate={climate}
+          metadata={metadata}
+          report={report}
           climateMeta={metaOf("climate")}
           diseaseMeta={metaOf("disease")}
           farmMeta={metaOf("farms")}

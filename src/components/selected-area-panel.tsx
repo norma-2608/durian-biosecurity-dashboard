@@ -1,4 +1,5 @@
 import { FactorBreakdown } from "@/components/factor-breakdown";
+import { Recommendations } from "@/components/recommendations";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { formatMonth, formatScore } from "@/lib/format";
 import type {
@@ -104,6 +105,8 @@ export function SelectedAreaPanel({
           />
         </div>
       )}
+
+      {area && <Recommendations risk={area.risk} />}
 
       {area && (
         <div className="mt-5 border-t border-stone-200 pt-4 text-sm">
