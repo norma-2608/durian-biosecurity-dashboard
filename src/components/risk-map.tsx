@@ -2,7 +2,12 @@
 // (ARCHITECTURE §4.3). Never import it directly.
 import "leaflet/dist/leaflet.css";
 
-import { divIcon, latLngBounds, type Marker as LeafletMarker } from "leaflet";
+import {
+  divIcon,
+  latLngBounds,
+  type Map as LeafletMap,
+  type Marker as LeafletMarker,
+} from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AttributionControl,
@@ -11,6 +16,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  ZoomControl,
 } from "react-leaflet";
 import {
   RISK_COLOURS,
@@ -59,13 +65,29 @@ function markerContent(name: string, label: RiskLabel): HTMLElement {
   return content;
 }
 
+/** Moves the map only when the district's marker is not already in view. */
+function bringIntoView(
+  map: LeafletMap,
+  { location }: AreaAssessment,
+  animate: boolean,
+) {
+  map.panInside([location.lat, location.lon], { padding: [40, 40], animate });
+}
+
 type DistrictMarkerProps = {
   area: AreaAssessment;
   selected: boolean;
+  animate: boolean;
   onSelect: (id: string) => void;
 };
 
-function DistrictMarker({ area, selected, onSelect }: DistrictMarkerProps) {
+function DistrictMarker({
+  area,
+  selected,
+  animate,
+  onSelect,
+}: DistrictMarkerProps) {
+  const map = useMap();
   const { location, risk } = area;
   const label = riskLabel(risk);
   const markerRef = useRef<LeafletMarker>(null);
@@ -75,8 +97,9 @@ function DistrictMarker({ area, selected, onSelect }: DistrictMarkerProps) {
       divIcon({
         html: markerContent(location.displayName, label),
         iconSize: [MARKER_SIZE, MARKER_SIZE],
+        // The z-index puts a marker focused by keyboard above its neighbours.
         className:
-          "group rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-forest-800",
+          "group rounded-full focus-visible:z-[100000]! focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-forest-800",
       }),
     [location.displayName, label],
   );
@@ -88,11 +111,23 @@ function DistrictMarker({ area, selected, onSelect }: DistrictMarkerProps) {
     else element?.removeAttribute("aria-current");
   }, [selected, icon]);
 
+  // Leaflet's own version also pans on mouse focus, which can move the marker
+  // away before the click is finished. This one is for the keyboard only.
+  useEffect(() => {
+    const element = markerRef.current?.getElement();
+    const onFocus = () => {
+      if (element?.matches(":focus-visible")) bringIntoView(map, area, animate);
+    };
+    element?.addEventListener("focus", onFocus);
+    return () => element?.removeEventListener("focus", onFocus);
+  }, [map, area, animate, icon]);
+
   return (
     <Marker
       ref={markerRef}
       position={[location.lat, location.lon]}
       icon={icon}
+      autoPanOnFocus={false}
       riseOnHover
       riseOffset={HOVER_STACKING}
       zIndexOffset={selected ? SELECTED_STACKING : STACKING[label]}
@@ -100,13 +135,20 @@ function DistrictMarker({ area, selected, onSelect }: DistrictMarkerProps) {
         click: () => onSelect(location.id),
         // Leaflet gives markers the button role but not its keys.
         keydown: ({ originalEvent }) => {
+          if (originalEvent.key === "Escape") markerRef.current?.closeTooltip();
           if (originalEvent.key !== "Enter" && originalEvent.key !== " ") return;
           originalEvent.preventDefault(); // Space would scroll the page.
           onSelect(location.id);
         },
       }}
     >
-      <Tooltip direction="top" offset={[0, -MARKER_SIZE / 2]}>
+      {/* Hidden on phones, where it would not fit. The Selected area panel,
+          just below the map there, shows the same result. */}
+      <Tooltip
+        direction="top"
+        offset={[0, -MARKER_SIZE / 2]}
+        className="hidden sm:block"
+      >
         <span className="block text-sm font-bold">{location.displayName}</span>
         <span className="block text-sm">
           {risk.status === "assessed"
@@ -135,18 +177,16 @@ function MapBehaviour({
   }, [map]);
 
   useEffect(() => {
-    if (!selectedArea) return;
-    const { lat, lon } = selectedArea.location;
-    // Does nothing when the marker is already in view.
-    map.panInside([lat, lon], { padding: [40, 40], animate });
+    if (selectedArea) bringIntoView(map, selectedArea, animate);
   }, [map, selectedArea, animate]);
 
   return null;
 }
 
-/** OpenStreetMap background. Reports whether a round of tiles all failed. */
-function BackgroundMap({ onResult }: { onResult: (failed: boolean) => void }) {
-  const round = useRef({ loaded: 0, failed: 0 });
+/** OpenStreetMap background. Reports whether any part in view is missing. */
+function BackgroundMap({ onGaps }: { onGaps: (gaps: boolean) => void }) {
+  // Leaflet does not retry a failed tile, so it stays blank until it is removed.
+  const failedTiles = useRef(new Set<HTMLElement>());
   return (
     <TileLayer
       // The address and the credit are set by OpenStreetMap's tile usage policy.
@@ -154,19 +194,13 @@ function BackgroundMap({ onResult }: { onResult: (failed: boolean) => void }) {
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       maxZoom={19}
       eventHandlers={{
-        loading: () => {
-          round.current = { loaded: 0, failed: 0 };
+        tileerror: ({ tile }) => {
+          failedTiles.current.add(tile);
+          onGaps(true);
         },
-        tileload: () => {
-          round.current.loaded += 1;
-        },
-        tileerror: () => {
-          round.current.failed += 1;
-        },
-        // Fires when every tile in view has either loaded or failed.
-        load: () => {
-          const { loaded, failed } = round.current;
-          if (loaded + failed > 0) onResult(loaded === 0);
+        tileunload: ({ tile }) => {
+          failedTiles.current.delete(tile);
+          onGaps(failedTiles.current.size > 0);
         },
       }}
     />
@@ -181,7 +215,7 @@ type RiskMapProps = {
 
 /** One marker per district, at its reference town. Shows engine output only. */
 export function RiskMap({ areas, selectedId, onSelect }: RiskMapProps) {
-  const [backgroundFailed, setBackgroundFailed] = useState(false);
+  const [backgroundGaps, setBackgroundGaps] = useState(false);
   const [animate] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -216,38 +250,53 @@ export function RiskMap({ areas, selectedId, onSelect }: RiskMapProps) {
         ))}
       </ul>
       <p role="status" className="mt-2 text-sm font-semibold text-stone-800">
-        {backgroundFailed &&
-          "The background map could not be loaded. The markers and the rest of the dashboard still work."}
+        {backgroundGaps &&
+          "Some or all of the background map could not be loaded. The markers and the rest of the dashboard still work."}
       </p>
       {/* `isolate` keeps Leaflet's layers below the rest of the page. */}
       <MapContainer
         bounds={bounds}
-        boundsOptions={{ padding: [24, 24] }}
+        // Room for the northernmost tooltip and, at the bottom, the map credit.
+        boundsOptions={{ paddingTopLeft: [24, 48], paddingBottomRight: [24, 40] }}
         className="isolate mt-2 h-96 rounded-md border border-stone-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:h-[34rem]"
         // Half steps let a phone start closer in, so fewer markers overlap.
         zoomSnap={0.5}
         // The page must still scroll when the pointer is over the map.
         scrollWheelZoom={false}
         attributionControl={false}
+        zoomControl={false}
         zoomAnimation={animate}
         fadeAnimation={animate}
         markerZoomAnimation={animate}
       >
         <AttributionControl prefix='<a href="https://leafletjs.com">Leaflet</a>' />
-        <BackgroundMap onResult={setBackgroundFailed} />
+        <BackgroundMap onGaps={setBackgroundGaps} />
         {ordered.map((area) => (
           <DistrictMarker
             key={area.location.id}
             area={area}
             selected={area.location.id === selectedId}
+            animate={animate}
             onSelect={onSelect}
           />
         ))}
+        {/* Bottom left: clear of the markers, and after them in Tab order. */}
+        <ZoomControl position="bottomleft" />
         <MapBehaviour
           selectedArea={areas.find(({ location }) => location.id === selectedId)}
           animate={animate}
         />
       </MapContainer>
+      <p className="mt-2 text-xs text-stone-600">
+        District points:{" "}
+        <a
+          href="https://www.geonames.org/"
+          className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+        >
+          GeoNames
+        </a>{" "}
+        (CC BY 4.0), Wikipedia (CC BY-SA 4.0) and other public web sources.
+      </p>
     </>
   );
 }
