@@ -14,7 +14,7 @@ const FACTOR_NAMES: Record<FactorKey, string> = {
   humidity: "Humidity",
   temperature: "Temperature",
   diseaseHistory: "Disease history",
-  farmVulnerability: "Farm conditions",
+  farmVulnerability: "Farm and drainage",
 };
 
 type SortKey = "district" | "score" | "climate";
@@ -40,7 +40,10 @@ function sortValue(area: AreaAssessment, key: "score" | "climate") {
   return area.risk.status === "assessed" ? area.risk.score : null;
 }
 
-/** A sorted copy. Unassessed areas stay last in both directions. */
+/**
+ * A sorted copy. An area with no value for the sorted column stays last in both
+ * directions; sorting by district uses the name only.
+ */
 function sortAreas(
   areas: AreaAssessment[],
   key: SortKey,
@@ -57,7 +60,10 @@ function sortAreas(
     if (first === null && second === null) return byName(a, b);
     if (first === null) return 1;
     if (second === null) return -1;
-    return sign * (first - second) || byName(a, b);
+    // Equal scores can differ by a hair in computer arithmetic. Sorting only.
+    const difference = first - second;
+    if (Math.abs(difference) < 1e-9) return byName(a, b);
+    return sign * difference;
   });
 }
 
@@ -142,17 +148,32 @@ export function RiskRegister({
       <h2 id="risk-register-heading" className="font-semibold text-forest-800">
         Risk register
       </h2>
-      <p className="mt-1 text-sm text-stone-600">
-        Choose a district to select it across the dashboard. Use the underlined
-        column headings to sort.
-      </p>
+      {/* Above the table, so the limits are read before the numbers. */}
+      <div className="mt-1 max-w-4xl space-y-2 text-sm text-stone-600">
+        <p>
+          Choose a district to select it across the dashboard. Use the
+          underlined column headings to sort.
+        </p>
+        <p>
+          The index is out of 100 and is not a probability or a forecast. It
+          uses simulated factors. The points show how much each factor adds to
+          the index.
+        </p>
+        <p>
+          Climate class compares each district&apos;s estimated rainfall for{" "}
+          {formatMonth(assessmentPeriod)} with ten reference districts: High is
+          the wetter side, Moderate the drier side, and Low is drier than all
+          ten. It is not a measure of disease risk and does not change the
+          index.
+        </p>
+      </div>
 
       {/* `relative` keeps screen-reader-only text inside the scrolling box. */}
       <div
         role="region"
         aria-label="Risk register table"
         tabIndex={0}
-        className="relative mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+        className="relative mt-4 scroll-pl-36 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
       >
         <table className="w-full min-w-[72rem] border-collapse text-left text-sm">
           <caption className="sr-only">
@@ -161,23 +182,24 @@ export function RiskRegister({
           <thead className="border-b-2 border-stone-300 align-bottom text-stone-800">
             <tr>
               {sortableHeader("district", "District", "sticky left-0 z-10 bg-white")}
+              {sortableHeader("score", "Demonstration risk index")}
+              <th scope="col" className="px-3 py-2">
+                Risk class
+              </th>
+              <th scope="col" className="min-w-72 px-3 py-2">
+                Contributing factors (index points)
+              </th>
+              <th scope="col" className="px-3 py-2">
+                Indicative action
+              </th>
+              {sortableHeader("climate", "Climate class (rainfall)")}
+              {/* The same in every row, so they come last. */}
               <th scope="col" className="px-3 py-2">
                 Disease
               </th>
               <th scope="col" className="px-3 py-2">
                 Assessment period
               </th>
-              {sortableHeader("score", "Demonstration risk index")}
-              <th scope="col" className="px-3 py-2">
-                Risk class
-              </th>
-              <th scope="col" className="min-w-72 px-3 py-2">
-                Contributing factors (points)
-              </th>
-              <th scope="col" className="px-3 py-2">
-                Indicative action
-              </th>
-              {sortableHeader("climate", "Climate class")}
             </tr>
           </thead>
           <tbody>
@@ -216,8 +238,6 @@ export function RiskRegister({
                       {location.state}
                     </span>
                   </th>
-                  <td className="px-3 py-2">{disease}</td>
-                  <td className="px-3 py-2">{formatMonth(assessmentPeriod)}</td>
                   <td className="px-3 py-2 font-bold">
                     {risk.status === "assessed" ? (
                       formatScore(risk.score)
@@ -234,24 +254,13 @@ export function RiskRegister({
                   <td className="px-3 py-2">{risk.action}</td>
                   {/* Plain text: the badge colours belong to the risk index. */}
                   <td className="px-3 py-2">{climateClass}</td>
+                  <td className="px-3 py-2">{disease}</td>
+                  <td className="px-3 py-2">{formatMonth(assessmentPeriod)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-      </div>
-
-      <div className="mt-4 space-y-1 text-sm text-stone-600">
-        <p>
-          The index is out of 100 and is not a probability or a forecast. It
-          uses simulated factors. The points show how much each factor adds to
-          the index.
-        </p>
-        <p>
-          Climate class compares each district&apos;s estimated rainfall for{" "}
-          {formatMonth(assessmentPeriod)} with ten reference districts. It is
-          not a measure of disease risk and does not change the index.
-        </p>
       </div>
     </section>
   );
