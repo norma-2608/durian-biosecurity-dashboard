@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "datasetId": "locations",
+    "title": "Pilot district reference points",
+    "source": "GeoNames, Wikipedia and other public web sources; see coordinateSource on each record",
+    "period": {
+      "start": "2026-12",
+      "end": "2026-12"
+    },
+    "simulated": false,
+    "licence": "GeoNames: CC BY 4.0. Wikipedia: CC BY-SA 4.0",
+    "notes": "Real public geography. One reference point per district, at its main town or district seat; not a farm or a disease observation. Inclusion does not imply observed disease or priority status."
+  },
+  "records": [
+    { "id": "KTN-KOTABHARU", "district": "Kota Bharu", "state": "Kelantan", "displayName": "Kota Bharu", "lat": 6.1236, "lon": 102.2433, "coordinateSource": "Kota Bharu town: GeoNames 1736376, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "SGR-PETALING", "district": "Petaling", "state": "Selangor", "displayName": "Petaling (Serdang)", "lat": 3.0158, "lon": 101.7006, "coordinateSource": "Seri Kembangan (Serdang) town: Wikipedia, cross-checked against GeoNames 1744246 (rounded to whole minutes, about 3 km away), checked 30 Dec 2026" },
+    { "id": "KDH-YAN", "district": "Yan", "state": "Kedah", "displayName": "Yan", "lat": 5.7989, "lon": 100.3726, "coordinateSource": "Yan Besar town: GeoNames 1735489, cross-checked against penang-traveltips.com, checked 30 Dec 2026" },
+    { "id": "JHR-SEGAMAT", "district": "Segamat", "state": "Johor", "displayName": "Segamat", "lat": 2.5148, "lon": 102.8158, "coordinateSource": "Segamat town: GeoNames 1732846, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "PHG-BENTONG", "district": "Bentong", "state": "Pahang", "displayName": "Bentong", "lat": 3.5223, "lon": 101.9087, "coordinateSource": "Bentong town: GeoNames 1779790, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "SGR-HULUSELANGOR", "district": "Hulu Selangor", "state": "Selangor", "displayName": "Hulu Selangor", "lat": 3.5638, "lon": 101.6581, "coordinateSource": "Kuala Kubu Bharu town: GeoNames 1732676, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "KDH-PADANGTERAP", "district": "Padang Terap", "state": "Kedah", "displayName": "Padang Terap", "lat": 6.2584, "lon": 100.6126, "coordinateSource": "Kuala Nerang town: GeoNames 1736331, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "PRK-HULUPERAK", "district": "Hulu Perak", "state": "Perak", "displayName": "Hulu Perak", "lat": 5.4167, "lon": 101.1333, "coordinateSource": "Gerik town: GeoNames 1734372, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "PHG-PEKAN", "district": "Pekan", "state": "Pahang", "displayName": "Pekan", "lat": 3.4836, "lon": 103.3996, "coordinateSource": "Pekan town: GeoNames 1734971, cross-checked against Wikipedia, checked 30 Dec 2026" },
+    { "id": "KDH-BANDARBAHARU", "district": "Bandar Baharu", "state": "Kedah", "displayName": "Bandar Baharu", "lat": 5.2101, "lon": 100.6125, "coordinateSource": "Serdang (Kedah) town, the district seat: latlong.net, cross-checked against penang-traveltips.com and topographic-map.com (GeoNames 1744366 is about 1.5 km east and lists the wrong state), checked 30 Dec 2026" }
+  ]
+}
