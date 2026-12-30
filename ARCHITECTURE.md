@@ -299,7 +299,7 @@ A **discriminated union** means a component cannot display a score for an Unasse
 
 Thresholds: Moderate at 40, High at 70. Actions per class come from brief §8.
 
-**Important design decision.** The engine takes **normalised factors** from `risk-factors.json`. It does **not** convert raw rainfall, humidity or temperature into factors. The brief says no scientifically valid conversion thresholds may be invented. Raw climate data is therefore displayed for context but does not feed the score in the MVP. If an evidence-based transformation is agreed later, it becomes a separate pure function (`normalise-climate.ts`) with its own tests and its source cited in `docs/methodology.md`.
+**Important design decision.** The engine takes **normalised factors** from `risk-factors.json`. It does **not** convert raw rainfall, humidity or temperature into factors. The brief says no scientifically valid conversion thresholds may be invented. Raw climate data is therefore displayed for context but does not feed the score in the MVP. The simulated rainfall factors are set by hand so that their order follows the real November 2026 rainfall, because the two are shown side by side; that is not a conversion. If an evidence-based transformation is agreed later, it becomes a separate pure function (`normalise-climate.ts`) with its own tests and its source cited in `docs/methodology.md`.
 
 ### 6.4 Labelling in the interface
 
@@ -313,12 +313,12 @@ A label beside the demonstration risk index, never part of it. `climate-class.ts
 
 | Class | Rainfall, November 2026 | Label in the interface |
 | --- | --- | --- |
-| High | 324 mm or more | As wet as the wetter five reference districts |
-| Moderate | 175 mm to below 324 mm | As wet as the drier five reference districts |
+| High | 324 mm or more | On the wetter side of the ten reference districts |
+| Moderate | 175 mm to below 324 mm | On the drier side of the ten reference districts |
 | Low | Below 175 mm | Drier than all ten reference districts |
 | Unassessed | `null` | No rainfall data |
 
-- 324 mm is the midpoint between Pekan (353.8 mm) and Bentong (293.8 mm). 175 mm is Hulu Perak (175.3 mm), the driest of the ten.
+- 324 mm is the midpoint between Pekan (353.8 mm) and Bentong (293.8 mm), 323.8 mm, rounded to a whole number. It is a dividing line: a High district can be slightly drier than the wetter five (Raub, Gua Musang and Tangkak are). 175 mm is Hulu Perak (175.3 mm), the driest of the ten.
 - The cut-offs live in `risk-config.ts`. They are relative to ten districts in one month, not scientific disease thresholds.
 - The interface says "climate class", never "disease risk". Map marker colours stay with the risk index.
 - The climate grid is about 25 km. Hulu Langat shares a grid cell with Petaling, Barat Daya with Bandar Baharu and Kuala Muda with Yan, so each pair has the same class by construction. The interface says so.
@@ -558,6 +558,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
 | 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
 | 30 Dec 2026 | **Eleven main durian districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
+| 30 Dec 2026 | **Simulated rainfall factors reordered to follow the real rainfall** (owner's decision). Still invented and set by hand; weights and thresholds unchanged. Bandar Baharu's demonstration index moves from Low to Moderate | §6.3 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -616,10 +617,10 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `types/index.ts` | T2 (risk types) | T4 (dataset types), T14 (source types) | ☑ |
-| `risk-config.ts` | T2 | | ☑ |
+| `types/index.ts` | T2 (risk types) | T4 (dataset types), T4b (climate class types), T14 (source types) | ☑ |
+| `risk-config.ts` | T2 | T4b (climate class cut-offs) | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
-| `climate-class.ts` | T4b | | ☐ |
+| `climate-class.ts` | T4b | | ☑ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | | ☐ |
 | `format.ts` | T5 | | ☐ |
@@ -630,7 +631,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | | ☑ |
+| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | T4b (11 districts) | ☑ |
 | `sources.json` | T14 (entries marked "To verify") | T15 (verified entries) | ☐ |
 
 ### `tests`
@@ -640,7 +641,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
-| `climate-class.test.ts` | T4b | | ☐ |
+| `climate-class.test.ts` | T4b | | ☑ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 

@@ -109,11 +109,11 @@ describe("the real datasets", () => {
   it("reject only the one deliberately bad disease row", () => {
     expect(data.report.map(({ datasetId, total }) => [datasetId, total])).toEqual(
       [
-        ["locations", 10],
-        ["climate", 120],
-        ["disease", 30],
-        ["farms", 10],
-        ["risk-factors", 10],
+        ["locations", 21],
+        ["climate", 252],
+        ["disease", 63],
+        ["farms", 21],
+        ["risk-factors", 21],
       ],
     );
     const rejected = data.report.flatMap((entry) => entry.rejected);
@@ -130,10 +130,10 @@ describe("the real datasets", () => {
     expect(data.disease.meta.notes).toContain(
       "PRK-HULUPERAK row for 2026-06-15",
     );
-    expect(data.disease.records).toHaveLength(29);
+    expect(data.disease.records).toHaveLength(62);
   });
 
-  it("use the ten pilot areas in ARCHITECTURE §5.2", () => {
+  it("use the 21 districts in ARCHITECTURE §5.2", () => {
     expect(
       data.locations.records.map((r) => [r.id, r.displayName, r.state]),
     ).toEqual([
@@ -147,6 +147,17 @@ describe("the real datasets", () => {
       ["PRK-HULUPERAK", "Hulu Perak", "Perak"],
       ["PHG-PEKAN", "Pekan", "Pahang"],
       ["KDH-BANDARBAHARU", "Bandar Baharu", "Kedah"],
+      ["SGR-HULULANGAT", "Hulu Langat (Semenyih)", "Selangor"],
+      ["SGR-KUALASELANGOR", "Kuala Selangor (Bestari Jaya)", "Selangor"],
+      ["PHG-RAUB", "Raub", "Pahang"],
+      ["JHR-MUAR", "Muar", "Johor"],
+      ["JHR-TANGKAK", "Tangkak", "Johor"],
+      ["JHR-BATUPAHAT", "Batu Pahat", "Johor"],
+      ["JHR-KOTATINGGI", "Kota Tinggi", "Johor"],
+      ["PNG-BARATDAYA", "Barat Daya (Balik Pulau)", "Pulau Pinang"],
+      ["KTN-GUAMUSANG", "Gua Musang", "Kelantan"],
+      ["PRK-LARUTMATANGSELAMA", "Larut, Matang and Selama (Batu Kurau)", "Perak"],
+      ["KDH-KUALAMUDA", "Kuala Muda (Gurun)", "Kedah"],
     ]);
   });
 
@@ -221,6 +232,26 @@ describe("the real datasets", () => {
       expect(row.rainfallMm).not.toBeNull();
       expect(row.humidityPct).not.toBeNull();
       expect(row.temperatureC).not.toBeNull();
+    }
+  });
+
+  it("give wetter districts a higher rainfall factor", () => {
+    const rows = data.riskFactors.records
+      .map(({ locationId, rainfall }) => ({
+        factor: rainfall ?? NaN,
+        mm:
+          data.climate.records.find(
+            (r) => r.locationId === locationId && r.month === "2026-11",
+          )?.rainfallMm ?? NaN,
+      }))
+      .sort((a, b) => a.mm - b.mm);
+    for (let i = 1; i < rows.length; i++) {
+      // Districts that share a climate grid cell share a factor.
+      if (rows[i].mm === rows[i - 1].mm) {
+        expect(rows[i].factor).toBe(rows[i - 1].factor);
+      } else {
+        expect(rows[i].factor).toBeGreaterThan(rows[i - 1].factor);
+      }
     }
   });
 

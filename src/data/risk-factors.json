@@ -9,18 +9,29 @@
     },
     "simulated": true,
     "licence": null,
-    "notes": "Not DOA or MET Malaysia data. For demonstration only. The factors are invented for the demonstration. They are not calculated from the climate, disease or farm datasets, and the resulting class says nothing about real disease risk in a district. farmVulnerability for KDH-PADANGTERAP is null on purpose, so that the area is shown as Unassessed."
+    "notes": "Not DOA or MET Malaysia data. For demonstration only. The factors are invented for the demonstration. Rainfall factors were set by hand so that districts with more rain in November 2026 have higher values; this is not a scientific conversion. The factors are not calculated from the climate, disease or farm datasets, and the resulting class says nothing about real disease risk in a district. farmVulnerability for KDH-PADANGTERAP is null on purpose, so that the area is shown as Unassessed."
   },
   "records": [
-    { "locationId": "KTN-KOTABHARU", "assessmentPeriod": "2026-11", "rainfall": 92, "humidity": 82, "temperature": 60, "diseaseHistory": 28, "farmVulnerability": 45 },
+    { "locationId": "KTN-KOTABHARU", "assessmentPeriod": "2026-11", "rainfall": 82, "humidity": 82, "temperature": 60, "diseaseHistory": 28, "farmVulnerability": 45 },
     { "locationId": "SGR-PETALING", "assessmentPeriod": "2026-11", "rainfall": 84, "humidity": 80, "temperature": 66, "diseaseHistory": 76, "farmVulnerability": 78 },
-    { "locationId": "KDH-YAN", "assessmentPeriod": "2026-11", "rainfall": 40, "humidity": 48, "temperature": 62, "diseaseHistory": 18, "farmVulnerability": 30 },
+    { "locationId": "KDH-YAN", "assessmentPeriod": "2026-11", "rainfall": 52, "humidity": 48, "temperature": 62, "diseaseHistory": 18, "farmVulnerability": 30 },
     { "locationId": "JHR-SEGAMAT", "assessmentPeriod": "2026-11", "rainfall": 58, "humidity": 64, "temperature": 64, "diseaseHistory": 42, "farmVulnerability": 48 },
-    { "locationId": "PHG-BENTONG", "assessmentPeriod": "2026-11", "rainfall": 66, "humidity": 72, "temperature": 58, "diseaseHistory": 46, "farmVulnerability": 40 },
-    { "locationId": "SGR-HULUSELANGOR", "assessmentPeriod": "2026-11", "rainfall": 70, "humidity": 74, "temperature": 60, "diseaseHistory": 38, "farmVulnerability": 52 },
-    { "locationId": "KDH-PADANGTERAP", "assessmentPeriod": "2026-11", "rainfall": 34, "humidity": 45, "temperature": 60, "diseaseHistory": 22, "farmVulnerability": null },
-    { "locationId": "PRK-HULUPERAK", "assessmentPeriod": "2026-11", "rainfall": 44, "humidity": 55, "temperature": 52, "diseaseHistory": 12, "farmVulnerability": 25 },
-    { "locationId": "PHG-PEKAN", "assessmentPeriod": "2026-11", "rainfall": 88, "humidity": 84, "temperature": 60, "diseaseHistory": 44, "farmVulnerability": 64 },
-    { "locationId": "KDH-BANDARBAHARU", "assessmentPeriod": "2026-11", "rainfall": 40, "humidity": 52, "temperature": 62, "diseaseHistory": 20, "farmVulnerability": 32 }
+    { "locationId": "PHG-BENTONG", "assessmentPeriod": "2026-11", "rainfall": 60, "humidity": 72, "temperature": 58, "diseaseHistory": 46, "farmVulnerability": 40 },
+    { "locationId": "SGR-HULUSELANGOR", "assessmentPeriod": "2026-11", "rainfall": 74, "humidity": 74, "temperature": 60, "diseaseHistory": 38, "farmVulnerability": 52 },
+    { "locationId": "KDH-PADANGTERAP", "assessmentPeriod": "2026-11", "rainfall": 46, "humidity": 45, "temperature": 60, "diseaseHistory": 22, "farmVulnerability": null },
+    { "locationId": "PRK-HULUPERAK", "assessmentPeriod": "2026-11", "rainfall": 40, "humidity": 55, "temperature": 52, "diseaseHistory": 12, "farmVulnerability": 25 },
+    { "locationId": "PHG-PEKAN", "assessmentPeriod": "2026-11", "rainfall": 72, "humidity": 84, "temperature": 60, "diseaseHistory": 44, "farmVulnerability": 64 },
+    { "locationId": "KDH-BANDARBAHARU", "assessmentPeriod": "2026-11", "rainfall": 80, "humidity": 52, "temperature": 62, "diseaseHistory": 20, "farmVulnerability": 32 },
+    { "locationId": "SGR-HULULANGAT", "assessmentPeriod": "2026-11", "rainfall": 84, "humidity": 80, "temperature": 66, "diseaseHistory": 32, "farmVulnerability": 42 },
+    { "locationId": "SGR-KUALASELANGOR", "assessmentPeriod": "2026-11", "rainfall": 76, "humidity": 76, "temperature": 62, "diseaseHistory": 24, "farmVulnerability": 46 },
+    { "locationId": "PHG-RAUB", "assessmentPeriod": "2026-11", "rainfall": 68, "humidity": 78, "temperature": 58, "diseaseHistory": 40, "farmVulnerability": 38 },
+    { "locationId": "JHR-MUAR", "assessmentPeriod": "2026-11", "rainfall": 78, "humidity": 72, "temperature": 64, "diseaseHistory": 26, "farmVulnerability": 44 },
+    { "locationId": "JHR-TANGKAK", "assessmentPeriod": "2026-11", "rainfall": 70, "humidity": 64, "temperature": 64, "diseaseHistory": 22, "farmVulnerability": 30 },
+    { "locationId": "JHR-BATUPAHAT", "assessmentPeriod": "2026-11", "rainfall": 90, "humidity": 76, "temperature": 62, "diseaseHistory": 30, "farmVulnerability": 50 },
+    { "locationId": "JHR-KOTATINGGI", "assessmentPeriod": "2026-11", "rainfall": 79, "humidity": 74, "temperature": 62, "diseaseHistory": 20, "farmVulnerability": 34 },
+    { "locationId": "PNG-BARATDAYA", "assessmentPeriod": "2026-11", "rainfall": 80, "humidity": 68, "temperature": 64, "diseaseHistory": 34, "farmVulnerability": 36 },
+    { "locationId": "KTN-GUAMUSANG", "assessmentPeriod": "2026-11", "rainfall": 69, "humidity": 80, "temperature": 56, "diseaseHistory": 16, "farmVulnerability": 32 },
+    { "locationId": "PRK-LARUTMATANGSELAMA", "assessmentPeriod": "2026-11", "rainfall": 88, "humidity": 78, "temperature": 62, "diseaseHistory": 28, "farmVulnerability": 40 },
+    { "locationId": "KDH-KUALAMUDA", "assessmentPeriod": "2026-11", "rainfall": 52, "humidity": 56, "temperature": 64, "diseaseHistory": 18, "farmVulnerability": 30 }
   ]
 }

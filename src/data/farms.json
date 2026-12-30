@@ -21,6 +21,17 @@
     { "locationId": "KDH-PADANGTERAP", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": null },
     { "locationId": "PRK-HULUPERAK", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
     { "locationId": "PHG-PEKAN", "assessmentDate": "2026-11-15", "drainage": "poor", "vulnerability": "moderate" },
-    { "locationId": "KDH-BANDARBAHARU", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" }
+    { "locationId": "KDH-BANDARBAHARU", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "SGR-HULULANGAT", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "SGR-KUALASELANGOR", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "PHG-RAUB", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "JHR-MUAR", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "JHR-TANGKAK", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "JHR-BATUPAHAT", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "JHR-KOTATINGGI", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "PNG-BARATDAYA", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "KTN-GUAMUSANG", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "PRK-LARUTMATANGSELAMA", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "KDH-KUALAMUDA", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" }
   ]
 }
