@@ -95,6 +95,7 @@ Each ticket file in `tickets/` has a **Builds** section copied from ARCHITECTURE
 | T2 | Risk types + `risk-config.ts` | `types/index.ts` (risk types), `risk-config.ts`, `risk-config.test.ts` | Weights sum to 1.0 (a test proves it); thresholds 40/70 ordered; an action for every class; config is the only place these live | Low |
 | T3 | Risk engine (pure function) | `risk-engine.ts`, `risk-engine.test.ts` | Score 0 and 100; 39.99→Low, 40→Moderate, 69.99→Moderate, 70→High; missing→Unassessed; out-of-range/NaN/Infinity→Unassessed (invalid); classified from the **unrounded** score; engine returns contributions and **never rounds** | **Scientific credibility** |
 | T4 | Synthetic datasets + validation | The five dataset JSON files including **`risk-factors.json`**, `data-validation.ts`, dataset types, `data-validation.test.ts` | Metadata (source, period, simulated) on every file; locations verified with a recorded source; one area deliberately missing an input; bad rows rejected and reported; nulls never become 0; **build fails** on missing `meta` or unknown location ID | **Data honesty** |
+| T4b | Durian districts and climate class | `climate-class.ts`, `climate-class.test.ts`; 11 districts added to the five datasets; cut-offs in `risk-config.ts` | 21 districts, 252 climate rows; class boundaries tested; the risk engine and index unchanged; new simulated rows labelled; no farm named | **Data honesty** |
 | T5 | Data pipeline, shared selection and overview | `load-data.ts`, `format.ts`, `dashboard.tsx`, `location-filter.tsx`, `risk-badge.tsx`, `summary-cards.tsx`; colour tokens; `page.tsx` wired | One engine run feeds everything; selecting in the filter sets the shared selection; cards show count, distribution, disease, period from engine output; RiskBadge = colour **plus** text; scores shown to 1 d.p. via `format.ts` only | Medium (largest ticket) |
 | T6 | Risk register table | `risk-register.tsx` | Columns as in brief §5.4; RiskBadge; selecting a row sets the shared selection; keyboard accessible; real `<table>` | Low |
 | T7 | GIS map | `risk-map.tsx`; adds Leaflet | Client-side only (no SSR error); markers coloured by class, with text and accessible names; clicking a marker sets the shared selection; OSM attribution visible; a failed map leaves the rest of the page working | Medium (SSR) |
@@ -150,7 +151,7 @@ The book's five gates are Money, Secrets, Production, Deletes and Review. For th
 ## 9. Smoke test (run on every preview, ~10 minutes)
 
 1. The URL loads over https on a phone and a laptop, and the demo-data banner is visible.
-2. Each of the 10 districts can be selected; the map, register, charts and recommendation all agree.
+2. Each of the 21 districts can be selected; the map, register, charts and recommendation all agree.
 3. The deliberately incomplete area shows **Unassessed** (grey + text), not a score.
 4. Methodology, sources, dates and units are visible.
 5. A made-up URL shows a friendly 404.

@@ -1,6 +1,6 @@
 # Durian Biosecurity Dashboard
 
-**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; ten pilot districts in §5, 30 December 2026)  
+**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; 21 districts in §5 and the climate class in §8, 30 December 2026)  
 **Capstone:** National Climate-Adaptive Biosecurity Framework for Malaysia’s Durian Industry  
 **Approach:** From Reactive Management to Proactive, Data-Driven Protection
 
@@ -34,7 +34,7 @@ All signed-in users access the same demonstration dashboard. Users sign in with 
 
 ## 5. MVP Scope
 
-Build one responsive dashboard covering one disease group and a small number of pilot areas. The ten demonstration districts are Kota Bharu, Petaling (Serdang), Yan, Segamat, Bentong, Hulu Selangor, Padang Terap, Hulu Perak, Pekan and Bandar Baharu. They are shown at district level only; no village, road or farm is named. Their inclusion does not imply observed disease or priority status.
+Build one responsive dashboard covering one disease group and a small number of pilot areas. The ten demonstration districts are Kota Bharu, Petaling (Serdang), Yan, Segamat, Bentong, Hulu Selangor, Padang Terap, Hulu Perak, Pekan and Bandar Baharu. Eleven main durian districts, chosen by the project owner, are added to them: Hulu Langat, Kuala Selangor, Raub, Muar, Tangkak, Batu Pahat, Kota Tinggi, Barat Daya, Gua Musang, Larut, Matang and Selama, and Kuala Muda. All 21 are shown at district level only; no village, road or farm is named. Their inclusion does not imply observed disease or priority status.
 
 The dashboard shall include:
 
@@ -101,6 +101,8 @@ For the demonstration, use explicitly labelled synthetic normalised factors. Do 
 The proposed weights and thresholds are demonstration assumptions, not validated scientific parameters. The index is not a probability of infection, a forecast of outbreaks or an official DOA risk classification.
 
 Show the contributing factors and calculation methodology in the interface. Reject invalid inputs, classify using the unrounded score and display the score to one decimal place. All dashboard components must use the same risk engine output.
+
+**Climate class (added 30 December 2026).** A separate label shown beside the demonstration risk index. It never replaces or changes the index. It compares each district's rainfall for the assessment month with the ten original districts: High at 324 mm or more, Moderate from 175 mm to below 324 mm, Low below 175 mm, and Unassessed when rainfall is missing. The cut-offs are relative to those ten districts in one month. They are not scientific disease thresholds, and Low means "drier than the ten original districts", not "low disease risk". The rule was agreed before the new districts' results were known and is not adjusted to produce a particular result.
 
 ## 9. UI/UX Requirements
 
