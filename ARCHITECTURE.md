@@ -77,7 +77,7 @@ Because the data is static, the page is pre-rendered once and served as static H
 
 `src/components/dashboard.tsx` is the single **Client Component** boundary (`"use client"`) on the dashboard page. It:
 
-- Holds the only piece of interactive state: `selectedLocationId: string | null`.
+- Holds the only piece of shared interactive state: `selectedLocationId: string | null`. The register keeps its own sort order, which no other panel needs.
 - Passes the assessed areas and the selection down to every panel.
 - Receives selection events from the location filter, the map and the register, so all three update the same state.
 
@@ -608,7 +608,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `location-filter.tsx` | T5 | | ☑ |
 | `summary-cards.tsx` | T5 | | ☑ |
 | `risk-badge.tsx` | T5 | | ☑ |
-| `risk-register.tsx` | T6 | | ☐ |
+| `risk-register.tsx` | T6 | | ☑ |
 | `risk-map.tsx` | T7 | | ☐ |
 | `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☐ |
 | `factor-breakdown.tsx` | T8 | | ☐ |
