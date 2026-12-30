@@ -192,7 +192,12 @@ export function Dashboard({
         selectedId={selectedId}
         onSelect={setSelectedId}
       />
-      <MethodologyPanel areas={areas} metadata={metadata} report={report} />
+      <MethodologyPanel
+        areas={areas}
+        assessmentPeriod={assessmentPeriod}
+        metadata={metadata}
+        report={report}
+      />
     </div>
   );
 }

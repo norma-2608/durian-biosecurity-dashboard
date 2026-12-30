@@ -31,6 +31,25 @@ const RAINFALL_RANGES: [ClimateClass, string][] = [
 // Just under the High threshold: it displays as the threshold itself.
 const ALMOST_HIGH = thresholds.high - 0.04;
 
+/** Field names that the files and the validation report use, in plain words. */
+const FIELD_WORDS: Record<string, string> = {
+  ...Object.fromEntries(
+    // "rainfall" and the like are ordinary words already.
+    (["diseaseHistory", "farmVulnerability"] as const).map((key) => [
+      key,
+      RISK_CONFIG.factors[key].label,
+    ]),
+  ),
+  rainfallMm: "Rainfall (mm)",
+  humidityPct: "Humidity (%)",
+  temperatureC: "Temperature (°C)",
+  incidencePct: "Incidence (%)",
+  observationDate: "Observation date",
+  assessmentDate: "Assessment date",
+  assessmentPeriod: "Assessment month",
+  coordinateSource: "coordinate source",
+};
+
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
 
@@ -66,7 +85,7 @@ function Table({
         <thead className="border-b-2 border-stone-300 align-bottom">
           <tr>
             {columns.map((column) => (
-              <th key={column} scope="col" className="py-1.5 pr-4">
+              <th key={column} scope="col" className="py-1.5 pr-2 sm:pr-4">
                 {column}
               </th>
             ))}
@@ -75,11 +94,11 @@ function Table({
         <tbody>
           {rows.map(({ key, cells: [header, ...cells] }) => (
             <tr key={key} className="border-b border-stone-200 align-top">
-              <th scope="row" className="py-1.5 pr-4 font-normal">
+              <th scope="row" className="py-1.5 pr-2 font-normal sm:pr-4">
                 {header}
               </th>
               {cells.map((cell, index) => (
-                <td key={columns[index + 1]} className="py-1.5 pr-4">
+                <td key={columns[index + 1]} className="py-1.5 pr-2 sm:pr-4">
                   {cell}
                 </td>
               ))}
@@ -97,23 +116,40 @@ function formatPeriod({ start, end }: DatasetMeta["period"]): string {
     : `${formatMonth(start)} to ${formatMonth(end)}`;
 }
 
-/** One dataset's own metadata, word for word except for the district names. */
+function Notes({ about, children }: { about: string; children: ReactNode }) {
+  return (
+    <details className="mt-2">
+      <summary className={`cursor-pointer py-1 font-semibold ${FOCUS}`}>
+        {about}
+      </summary>
+      <div className="mt-1 break-words">{children}</div>
+    </details>
+  );
+}
+
+/** One dataset's own metadata, with codes replaced by plain words. */
 function DatasetEntry({
   meta: { datasetId, title, source, period, simulated, licence, notes },
-  withNames,
+  areas,
+  inWords,
 }: {
   meta: DatasetMeta;
-  withNames: (text: string) => string;
+  areas: DashboardData["areas"];
+  inWords: (text: string) => string;
 }) {
+  const isRealClimate = datasetId === "climate" && !simulated;
+  const realType = isRealClimate
+    ? "Real data: model estimates, not station readings"
+    : "Real data";
   return (
     <li className="min-w-0 rounded-md border border-stone-200 p-4">
       <h4 className="font-semibold">{title}</h4>
       <dl className="mt-2 space-y-1.5">
         {[
-          ["Type", simulated ? "Simulated, not official records" : "Real data"],
+          ["Type", simulated ? "Simulated, not official records" : realType],
           ["Period", formatPeriod(period)],
-          ["Source", source],
-          ["Licence", withNames(licence ?? "None: made for this project")],
+          ["Source", inWords(source)],
+          ["Licence", inWords(licence ?? "None: made for this project")],
         ].map(([term, value]) => (
           <div key={term}>
             <dt className="text-stone-600">{term}</dt>
@@ -124,7 +160,7 @@ function DatasetEntry({
         ))}
       </dl>
       {/* Never credit a real provider with simulated figures. */}
-      {datasetId === "climate" && !simulated && (
+      {isRealClimate && (
         <p className="mt-2">
           <a
             href="https://open-meteo.com/"
@@ -134,34 +170,41 @@ function DatasetEntry({
           </a>
         </p>
       )}
-      <details className="mt-2">
-        <summary className={`cursor-pointer py-1 font-semibold ${FOCUS}`}>
-          Notes<span className="sr-only"> on {title}</span>
-        </summary>
-        <p className="mt-1 break-words">{withNames(notes)}</p>
-      </details>
+      {datasetId === "locations" && (
+        <Notes about="Coordinate source of each district">
+          <ul className="space-y-1">
+            {areas.map(({ location }) => (
+              <li key={location.id}>
+                {location.displayName}: {location.coordinateSource}
+              </li>
+            ))}
+          </ul>
+        </Notes>
+      )}
+      <Notes about={`Notes on ${title}`}>{inWords(notes)}</Notes>
     </li>
   );
 }
 
 type MethodologyPanelProps = Pick<
   DashboardData,
-  "areas" | "metadata" | "report"
+  "areas" | "assessmentPeriod" | "metadata" | "report"
 >;
 
 /** How the results are made, where the data comes from, and what to doubt. */
 export function MethodologyPanel({
   areas,
+  assessmentPeriod,
   metadata,
   report,
 }: MethodologyPanelProps) {
-  // The files use location IDs. Readers know the districts by name.
-  const withNames = (text: string) =>
-    areas.reduce(
-      (result, { location }) =>
-        result.replaceAll(location.id, location.displayName),
-      text,
-    );
+  // The files use location IDs and field names. Readers know neither.
+  const words = Object.entries(FIELD_WORDS).concat(
+    areas.map(({ location }) => [location.id, location.displayName]),
+  );
+  const inWords = (text: string) =>
+    words.reduce((result, [code, word]) => result.replaceAll(code, word), text);
+  const month = formatMonth(assessmentPeriod);
   const titleOf = (id: string) =>
     metadata.find(({ datasetId }) => datasetId === id)?.title ?? id;
   const rejected = report.flatMap((dataset) => dataset.rejected);
@@ -189,9 +232,8 @@ export function MethodologyPanel({
         <p>
           The factor values are simulated. They are not calculated from the
           climate, disease or farm records shown on this page. The rainfall
-          values were set by hand so that districts with more rain in the
-          assessment month have higher ones. That is not a scientific
-          conversion.
+          values were set by hand so that districts with more rain in {month}{" "}
+          have higher ones. That is not a scientific conversion.
         </p>
         <div className="grid gap-6 lg:grid-cols-2">
           <Table
@@ -224,21 +266,22 @@ export function MethodologyPanel({
           as {formatScore(ALMOST_HIGH)} and is still Moderate.
         </p>
         <p>
-          A missing value is never replaced with 0. The district is shown as
-          Unassessed instead, which does not mean low risk.
+          A missing factor value is never replaced with 0. A district with a
+          missing or invalid factor value is shown as Unassessed, which does not
+          mean low risk.
         </p>
       </Part>
 
       <Part title="How the climate class is made">
         <p>
-          The climate class compares a district&apos;s rainfall in the
-          assessment month with ten reference districts. It is not a measure of
+          The climate class compares a district&apos;s rainfall in {month}{" "}
+          with ten reference districts. It is not a measure of
           disease risk, and it does not change the index. Low means drier than
           the ten, not a low risk of disease.
         </p>
         <Table
           caption="Climate classes"
-          columns={["Class", "Rainfall in the month", "Meaning"]}
+          columns={["Class", `Rainfall in ${month}`, "Meaning"]}
           rows={RAINFALL_RANGES.map(([label, range]) => ({
             key: label,
             // Plain text: the badge colours belong to the risk index.
@@ -269,7 +312,8 @@ export function MethodologyPanel({
             <DatasetEntry
               key={meta.datasetId}
               meta={meta}
-              withNames={withNames}
+              areas={areas}
+              inWords={inWords}
             />
           ))}
         </ul>
@@ -279,7 +323,8 @@ export function MethodologyPanel({
         <p>
           Every record is checked before it is used. A record with an impossible
           or badly written value is left out and listed here. It is never
-          corrected or guessed.
+          corrected or guessed. An error in the list of districts, or a record
+          for an unknown district, stops the site from being built.
         </p>
         <Table
           caption="Validation report"
@@ -295,7 +340,8 @@ export function MethodologyPanel({
             <ul className="list-disc space-y-1 pl-5">
               {rejected.map(({ datasetId, index, reason }) => (
                 <li key={`${datasetId}-${index}`} className="break-words">
-                  {titleOf(datasetId)}, record {index + 1}: {reason}
+                  {titleOf(datasetId)}, record {index + 1}:{" "}
+                  {inWords(reason)}
                 </li>
               ))}
             </ul>

@@ -99,14 +99,14 @@ page.tsx (server, build time)
            │     │     (dynamic import, ssr: false)
            │     └─ <DistrictRecords area disease diseaseMeta farmMeta>
            ├─ <RiskRegister areas selected>         → setSelected(id)
-           └─ <MethodologyPanel areas metadata report>
+           └─ <MethodologyPanel areas assessmentPeriod metadata report>
 ```
 
 **Why this keeps the panels consistent (brief §6, acceptance criteria):** every panel reads from the same `areas` array, computed once by the same engine, and the same `selectedLocationId`. No panel holds its own copy of risk data, so the map and the register cannot disagree.
 
 **Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset, rejected rows included. Only a rejected row whose date is itself invalid cannot be placed; it appears in the validation report. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two farm rows for one district, whatever their dates, and two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
 
-**Recommendations and methodology (T10).** `<Recommendations>` shows the action the engine returned for the class, so it always matches the register. The methodology panel shows each dataset's own metadata, with location IDs replaced by district names, and the validation report. It is visible without choosing a district, so the Open-Meteo.com link is always on the page.
+**Recommendations and methodology (T10).** `<Recommendations>` shows the action the engine returned for the class, so it always matches the register. The methodology panel shows each dataset's own metadata, with location IDs and field names replaced by plain words, and the validation report. It is visible without choosing a district, so the Open-Meteo.com link is always on the page.
 
 **Climate charts (T9).** Three separate charts, one per measure, so no chart has two scales. Recharts is fetched only once a district is chosen. The charts show every month of the dataset's period: a `null` value, or a month with no accepted row, is a gap and is also named in words, because a missing rainfall bar looks the same as 0 mm. All districts share the same scales. The colour is blue, because green, amber and red belong to the risk index. An error boundary keeps a chart failure inside its own panel, as for the map.
 
