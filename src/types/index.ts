@@ -1,6 +1,6 @@
 // Shared types for the Durian Biosecurity Dashboard.
-// T2 adds the risk types (ARCHITECTURE §6.1). Dataset types come in T4,
-// Data Map source types in T14.
+// Risk types from T2 (ARCHITECTURE §6.1), dataset types from T4 (§5.1).
+// Data Map source types come in T14.
 
 /**
  * The five normalised risk factors, in the fixed order used by the engine
@@ -59,3 +59,91 @@ export type RiskConfig = {
   indexName: string;
   status: string;
 };
+
+// ---- Datasets (T4) ----
+
+export type DatasetId =
+  | "locations"
+  | "climate"
+  | "disease"
+  | "farms"
+  | "risk-factors";
+
+/** Says where a dataset comes from. Required on every file in `src/data`. */
+export type DatasetMeta = {
+  datasetId: DatasetId;
+  title: string;
+  source: string;
+  /** Months, `YYYY-MM`, both included. */
+  period: { start: string; end: string };
+  /** `true` means invented for demonstration: never an official record. */
+  simulated: boolean;
+  /** `null` when no licence applies, as for the synthetic datasets. */
+  licence: string | null;
+  notes: string;
+};
+
+export type Dataset<T> = { meta: DatasetMeta; records: T[] };
+
+/** A pilot district, placed at a reference town. Never a farm location. */
+export type LocationRecord = {
+  id: string;
+  district: string;
+  state: string;
+  displayName: string;
+  lat: number;
+  lon: number;
+  /** Reference town, public source and the date it was checked. */
+  coordinateSource: string;
+};
+
+// In the records below, a missing measurement is `null`, never 0.
+
+export type ClimateRecord = {
+  locationId: string;
+  /** `YYYY-MM` */
+  month: string;
+  rainfallMm: number | null;
+  humidityPct: number | null;
+  temperatureC: number | null;
+};
+
+export type DiseaseRecord = {
+  locationId: string;
+  /** `YYYY-MM-DD` */
+  observationDate: string;
+  disease: string;
+  incidencePct: number | null;
+  severity: "low" | "moderate" | "high" | null;
+};
+
+/** District-level aggregate: no farm names, growers or coordinates. */
+export type FarmRecord = {
+  locationId: string;
+  /** `YYYY-MM-DD` */
+  assessmentDate: string;
+  drainage: "good" | "moderate" | "poor" | null;
+  vulnerability: "low" | "moderate" | "high" | null;
+};
+
+/** The only dataset the risk engine reads. */
+export type RiskFactorRecord = {
+  locationId: string;
+  /** `YYYY-MM` */
+  assessmentPeriod: string;
+} & RiskFactorInput;
+
+export type RejectedRow = {
+  datasetId: DatasetId;
+  /** Position in the file's `records` array, counting from 0. */
+  index: number;
+  reason: string;
+};
+
+/** One entry per dataset, including those with nothing rejected. */
+export type ValidationReport = {
+  datasetId: DatasetId;
+  /** Rows in the file before validation. */
+  total: number;
+  rejected: RejectedRow[];
+}[];
