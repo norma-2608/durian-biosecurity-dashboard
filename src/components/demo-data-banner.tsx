@@ -1,4 +1,6 @@
 // The page shows this only when at least one dataset is marked simulated.
+// The wording matches the `simulated` flags, which tests/data-validation.test.ts
+// pins; change both together.
 // Blue "information" styling keeps amber free for the Moderate risk colour.
 export function DemoDataBanner() {
   return (

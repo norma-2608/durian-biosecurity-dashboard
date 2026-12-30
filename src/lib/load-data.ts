@@ -39,6 +39,16 @@ export function buildDashboardData(raw: RawDatasets): DashboardData {
   const data = validateDatasets(raw);
   const assessmentPeriod = data.riskFactors.meta.period.end;
 
+  // One area without factors is Unassessed. If no area has any for the period,
+  // the period itself is wrong.
+  if (
+    !data.riskFactors.records.some(
+      (r) => r.assessmentPeriod === assessmentPeriod,
+    )
+  ) {
+    throw new Error(`No risk-factors record is for ${assessmentPeriod}`);
+  }
+
   const diseases = new Set(data.disease.records.map((r) => r.disease));
   if (diseases.size !== 1) {
     throw new Error(`Expected one disease group, found ${diseases.size}`);

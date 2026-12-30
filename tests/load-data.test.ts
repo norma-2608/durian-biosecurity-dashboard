@@ -113,6 +113,14 @@ describe("buildDashboardData: problems that must fail the build", () => {
     expect(() => buildDashboardData(files)).toThrow(/2 climate records for/);
   });
 
+  it("throws when no factors match the assessment period", () => {
+    const files = raw();
+    files.riskFactors.meta.period.end = "2026-12";
+    expect(() => buildDashboardData(files)).toThrow(
+      "No risk-factors record is for 2026-12",
+    );
+  });
+
   it("throws when there is no disease data", () => {
     const files = raw();
     files.disease.records = [];

@@ -67,7 +67,7 @@ The dashboard is a single route (`/`) made of two layers.
 
 1. Imports the JSON datasets from `src/data/`.
 2. Runs them through `data-validation.ts`, which checks types, ranges, location IDs and metadata. Invalid rows are rejected and listed in a validation report. They are not repaired or guessed.
-3. Runs `risk-engine.ts` over each pilot area to produce one `AreaAssessment` per location. A pilot area with no valid `risk-factors` record for the assessment period is Unassessed (reason `missing`), never skipped. Two records for the same area and period stop the build: the app never picks one silently.
+3. Runs `risk-engine.ts` over each pilot area to produce one `AreaAssessment` per location. A pilot area with no valid `risk-factors` record for the assessment period is Unassessed (reason `missing`), never skipped. Two valid records for the same area and period stop the build: the app never picks one silently. A rejected row does not count; it appears in the validation report. The build also stops if no area has factors for the assessment period.
 
 `page.tsx` then renders, in order: `<SiteHeader active="dashboard">`, `<DemoDataBanner>` (only when any dataset has `simulated: true`), and the client `<Dashboard>`, passing the assessed areas, climate series, dataset metadata and validation report as serialisable props.
 
@@ -589,9 +589,9 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
 | `layout.tsx` | T1 | | ☐ |
-| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`) | ☐ |
+| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`) | ☑ |
 | `not-found.tsx`, `error.tsx` | T1 | | ☐ |
-| `globals.css` | T1 | T5 (risk colour tokens) | ☐ |
+| `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
 | `sign-in/page.tsx` | T13 | | ☐ |
 | `api/auth/[...path]/route.ts` | T13 | | ☐ |
@@ -603,7 +603,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `site-header.tsx` | T1 (one tab) | T13 (user + Sign out), T14 (Data Map tab) | ☐ |
 | `user-menu.tsx` | T13 | | ☐ |
-| `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☐ |
+| `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☑ |
 | `dashboard.tsx` | T5 | each panel ticket adds its panel | ☑ |
 | `location-filter.tsx` | T5 | | ☑ |
 | `summary-cards.tsx` | T5 | | ☑ |

@@ -2,7 +2,7 @@
 
 A capstone Minimum Viable Product (MVP) for the proposed National Climate-Adaptive Biosecurity Framework for Malaysia's durian industry. The dashboard brings climate, disease surveillance and farm information together to show a climate-adjusted risk index for *Phytophthora* spp. in selected pilot areas. It includes a GIS map, a risk register and suggested surveillance actions, so that Department of Agriculture (DOA) officers can see how risk-based decisions could be supported.
 
-> **Demonstration only.** This is a capstone prototype. It uses simulated data, which is clearly labelled in the app. It is not an official DOA or MET Malaysia system, and its outputs are not official records, forecasts or advice.
+> **Demonstration only.** This is a capstone prototype. Its risk, disease and farm data are simulated and labelled in the app; its climate data are public ERA5 model estimates from [Open-Meteo.com](https://open-meteo.com/). It is not an official DOA or MET Malaysia system, and its outputs are not official records, forecasts or advice.
 
 ## Prerequisites
 
@@ -20,6 +20,6 @@ npm run build   # create the production build
 
 ## Current status
 
-T1 complete; data and risk engine not yet built.
+T1 to T5 built: data, validation, risk engine, climate class, district filter and summary cards.
 
-The page currently shows the header, the demonstration-data notice and labelled placeholders for the panels that later tickets will build. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
+The page shows the summary and a short result for the chosen district. The map, climate charts, risk register and methodology are still labelled placeholders. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.

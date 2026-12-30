@@ -44,8 +44,8 @@ function SelectedArea({ area }: { area: AreaAssessment | undefined }) {
       >
         Selected area
       </h2>
-      {/* Read out by screen readers when the selection changes. */}
-      <div aria-live="polite" className="mt-2">
+      {/* Read out in full, by screen readers, when the selection changes. */}
+      <div aria-live="polite" aria-atomic="true" className="mt-2">
         {area ? (
           <>
             <p className="text-xl font-bold">{area.location.displayName}</p>
@@ -99,7 +99,8 @@ export function Dashboard({
             Durian Biosecurity Dashboard
           </h1>
           <p className="mt-1 text-stone-600">
-            <em>Phytophthora</em> spp. climate-adjusted risk, selected districts
+            <em>Phytophthora</em> spp. demonstration risk index, selected
+            districts
           </p>
         </div>
         <LocationFilter
