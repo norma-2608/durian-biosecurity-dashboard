@@ -106,7 +106,7 @@ describe("the real datasets", () => {
   });
   const ids = data.locations.records.map(({ id }) => id);
 
-  it("reject only the one deliberately bad climate row", () => {
+  it("reject only the one deliberately bad disease row", () => {
     expect(data.report.map(({ datasetId, total }) => [datasetId, total])).toEqual(
       [
         ["locations", 10],
@@ -118,17 +118,19 @@ describe("the real datasets", () => {
     );
     const rejected = data.report.flatMap((entry) => entry.rejected);
     expect(rejected).toHaveLength(1);
-    expect(rejected[0].datasetId).toBe("climate");
+    expect(rejected[0].datasetId).toBe("disease");
     expect(rejected[0].reason).toBe(
-      "humidityPct must be between 0 and 100, got 112",
+      "incidencePct must be between 0 and 100, got 112",
     );
     // The metadata says which row it is, so nobody mistakes it for an error.
-    expect(climate.records[rejected[0].index]).toMatchObject({
+    expect(disease.records[rejected[0].index]).toMatchObject({
       locationId: "PRK-HULUPERAK",
-      month: "2026-04",
+      observationDate: "2026-06-15",
     });
-    expect(data.climate.meta.notes).toContain("PRK-HULUPERAK row for 2026-04");
-    expect(data.climate.records).toHaveLength(119);
+    expect(data.disease.meta.notes).toContain(
+      "PRK-HULUPERAK row for 2026-06-15",
+    );
+    expect(data.disease.records).toHaveLength(29);
   });
 
   it("use the ten pilot areas in ARCHITECTURE §5.2", () => {
@@ -159,9 +161,18 @@ describe("the real datasets", () => {
     }
   });
 
-  it("label everything except the locations as simulated", () => {
+  it("label the climate as real model estimates, not MET Malaysia data", () => {
+    const { meta } = data.climate;
+    expect(meta.simulated).toBe(false);
+    expect(meta.source).toContain("ERA5");
+    expect(meta.source).toContain("Open-Meteo.com");
+    expect(meta.licence).toContain("CC BY 4.0");
+    expect(meta.notes).toContain("not MET Malaysia data");
+  });
+
+  it("label the disease, farm and risk-factor data as simulated", () => {
     expect(data.locations.meta.simulated).toBe(false);
-    for (const key of ["climate", "disease", "farms", "riskFactors"] as const) {
+    for (const key of ["disease", "farms", "riskFactors"] as const) {
       const { meta } = data[key];
       expect(meta.simulated).toBe(true);
       expect(meta.source).toBe("Synthetic data generated for the capstone MVP");
@@ -177,8 +188,7 @@ describe("the real datasets", () => {
         (_, i) => `2026-${String(i + 1).padStart(2, "0")}`,
       ),
     ];
-    // The raw file: the rejected row still has to be there.
-    expect(climate.records.map((r) => `${r.locationId} ${r.month}`)).toEqual(
+    expect(data.climate.records.map((r) => `${r.locationId} ${r.month}`)).toEqual(
       ids.flatMap((id) => months.map((month) => `${id} ${month}`)),
     );
     expect(data.farms.records.map((r) => r.locationId)).toEqual(ids);
@@ -206,14 +216,12 @@ describe("the real datasets", () => {
     }
   });
 
-  it("keep at least two climate gaps as null", () => {
-    const gaps = data.climate.records.filter(
-      (r) =>
-        r.rainfallMm === null ||
-        r.humidityPct === null ||
-        r.temperatureC === null,
-    );
-    expect(gaps.length).toBeGreaterThanOrEqual(2);
+  it("have no climate gaps, because the source has none", () => {
+    for (const row of data.climate.records) {
+      expect(row.rainfallMm).not.toBeNull();
+      expect(row.humidityPct).not.toBeNull();
+      expect(row.temperatureC).not.toBeNull();
+    }
   });
 
   it("show every class, with Padang Terap Unassessed", () => {
