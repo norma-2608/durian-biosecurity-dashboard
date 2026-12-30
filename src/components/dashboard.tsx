@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LocationFilter } from "@/components/location-filter";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
+import { RiskRegister } from "@/components/risk-register";
 import { SummaryCards } from "@/components/summary-cards";
 import { formatScore } from "@/lib/format";
 import type { AreaAssessment, DashboardData } from "@/types";
@@ -122,7 +123,13 @@ export function Dashboard({
       </div>
 
       <Placeholder id="climate-trends" title="Climate trends" />
-      <Placeholder id="risk-register" title="Risk register" />
+      <RiskRegister
+        areas={areas}
+        disease={disease}
+        assessmentPeriod={assessmentPeriod}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+      />
       <Placeholder id="methodology" title="Methodology and sources" />
     </div>
   );
