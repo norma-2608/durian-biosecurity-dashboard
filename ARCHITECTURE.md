@@ -91,7 +91,7 @@ page.tsx (server, build time)
            ├─ <SummaryCards areas>
            ├─ <RiskMap areas selected>              → setSelected(id)
            │     (dynamic import, ssr: false)
-           ├─ <SelectedAreaPanel area climateMeanings>
+           ├─ <SelectedAreaPanel area factorLabels climateMeanings>
            │     ├─ <FactorBreakdown contributions>
            │     └─ <Recommendations classification>
            ├─ <ClimateCharts series selected>
@@ -411,7 +411,7 @@ types  ◄──  lib (config, engine, validation, load)  ◄──  app/page.ts
 ```
 
 - `lib/` never imports React or components. `lib/auth.ts` is the only file that imports the Neon SDK on the server, and no client component imports it.
-- Components import types and `format.ts` only. They never import `risk-engine.ts` or `risk-config.ts` directly. The exception is `methodology-panel.tsx`, which reads `risk-config.ts` to **display** the weights, so the methodology shown on screen is always the one actually in use. Other wording from `risk-config.ts` reaches a component as a prop: `page.tsx` passes the climate class meanings to the selected-area panel (T8). (A second exception for T16 would need a decision; see §4.5.)
+- Components import types and `format.ts` only. They never import `risk-engine.ts` or `risk-config.ts` directly. The exception is `methodology-panel.tsx`, which reads `risk-config.ts` to **display** the weights, so the methodology shown on screen is always the one actually in use. Other wording from `risk-config.ts` reaches a component as a prop: `page.tsx` passes the factor names and climate class meanings to the selected-area panel (T8). (A second exception for T16 would need a decision; see §4.5.)
 
 ## 8. User interface structure
 
@@ -592,7 +592,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
 | `layout.tsx` | T1 | | ☐ |
-| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (climate class meanings) | ☑ |
+| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (factor names, climate class meanings) | ☑ |
 | `not-found.tsx`, `error.tsx` | T1 | | ☐ |
 | `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
@@ -611,7 +611,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `location-filter.tsx` | T5 | | ☑ |
 | `summary-cards.tsx` | T5 | | ☑ |
 | `risk-badge.tsx` | T5 | T7 (colours shared with the map markers) | ☑ |
-| `risk-register.tsx` | T6 | T8 (factor names shared with the breakdown) | ☑ |
+| `risk-register.tsx` | T6 | | ☑ |
 | `risk-map.tsx` | T7 | | ☑ |
 | `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☑ |
 | `factor-breakdown.tsx` | T8 | | ☑ |

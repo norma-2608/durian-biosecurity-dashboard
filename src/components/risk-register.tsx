@@ -1,12 +1,21 @@
 import { useState } from "react";
-import { FACTOR_NAMES } from "@/components/factor-breakdown";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { formatMonth, formatScore } from "@/lib/format";
 import type {
   AreaAssessment,
   ClimateClass,
+  FactorKey,
   RiskAssessment,
 } from "@/types";
+
+// Short names that fit a table cell. The full names are in risk-config.ts.
+const FACTOR_NAMES: Record<FactorKey, string> = {
+  rainfall: "Rainfall",
+  humidity: "Humidity",
+  temperature: "Temperature",
+  diseaseHistory: "Disease history",
+  farmVulnerability: "Farm and drainage",
+};
 
 type SortKey = "district" | "score" | "climate";
 type SortDirection = "ascending" | "descending";

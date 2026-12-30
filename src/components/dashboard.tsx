@@ -9,7 +9,7 @@ import {
   SelectedAreaPanel,
 } from "@/components/selected-area-panel";
 import { SummaryCards } from "@/components/summary-cards";
-import type { ClimateClass, DashboardData } from "@/types";
+import type { ClimateClass, DashboardData, FactorKey } from "@/types";
 
 // Browser only: Leaflet needs `window`, which the build does not have.
 const RiskMap = dynamic(
@@ -74,12 +74,16 @@ function Placeholder({ id, title }: PlaceholderProps) {
 type DashboardProps = Pick<
   DashboardData,
   "areas" | "disease" | "assessmentPeriod"
-> & { climateMeanings: Record<ClimateClass, string> };
+> & {
+  factorLabels: Record<FactorKey, string>;
+  climateMeanings: Record<ClimateClass, string>;
+};
 
 export function Dashboard({
   areas,
   disease,
   assessmentPeriod,
+  factorLabels,
   climateMeanings,
 }: DashboardProps) {
   // The one shared selection. Every panel reads it or sets it.
@@ -141,6 +145,7 @@ export function Dashboard({
         <SelectedAreaPanel
           area={selectedArea}
           assessmentPeriod={assessmentPeriod}
+          factorLabels={factorLabels}
           climateMeanings={climateMeanings}
         />
       </div>

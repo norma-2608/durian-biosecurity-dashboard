@@ -2,7 +2,13 @@ import { Dashboard } from "@/components/dashboard";
 import { DemoDataBanner } from "@/components/demo-data-banner";
 import { SiteHeader } from "@/components/site-header";
 import { loadDashboardData } from "@/lib/load-data";
-import { CLIMATE_CLASS_CONFIG } from "@/lib/risk-config";
+import { CLIMATE_CLASS_CONFIG, RISK_CONFIG } from "@/lib/risk-config";
+import { FACTOR_KEYS, type FactorKey } from "@/types";
+
+// Components may not import risk-config.ts, so its wording goes to them as props.
+const factorLabels = Object.fromEntries(
+  FACTOR_KEYS.map((key) => [key, RISK_CONFIG.factors[key].label]),
+) as Record<FactorKey, string>;
 
 // Runs at build time. A fatal data problem throws here and fails the build.
 export default function DashboardPage() {
@@ -30,6 +36,7 @@ export default function DashboardPage() {
           areas={areas}
           disease={disease}
           assessmentPeriod={assessmentPeriod}
+          factorLabels={factorLabels}
           climateMeanings={CLIMATE_CLASS_CONFIG.meanings}
         />
       </main>

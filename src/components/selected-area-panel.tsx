@@ -1,22 +1,29 @@
-import { FACTOR_NAMES, FactorBreakdown } from "@/components/factor-breakdown";
+import { FactorBreakdown } from "@/components/factor-breakdown";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { formatMonth, formatScore } from "@/lib/format";
-import type { AreaAssessment, ClimateClass, RiskAssessment } from "@/types";
+import type {
+  AreaAssessment,
+  ClimateClass,
+  FactorKey,
+  RiskAssessment,
+} from "@/types";
 
 /** Where the link under the district menu leads. */
 export const SELECTED_AREA_ID = "selected-area";
 
 function MissingInputs({
   risk,
+  factorLabels,
 }: {
   risk: Extract<RiskAssessment, { status: "unassessed" }>;
+  factorLabels: Record<FactorKey, string>;
 }) {
   return (
     <div className="mt-2 text-sm text-stone-800">
       <p>No score, because this information is {risk.reason}:</p>
       <ul className="mt-1 list-disc pl-5 font-semibold">
         {risk.fields.map((field) => (
-          <li key={field}>{FACTOR_NAMES[field]}</li>
+          <li key={field}>{factorLabels[field]}</li>
         ))}
       </ul>
     </div>
@@ -26,6 +33,8 @@ function MissingInputs({
 type SelectedAreaPanelProps = {
   area: AreaAssessment | undefined;
   assessmentPeriod: string;
+  /** The full factor names, from risk-config.ts. */
+  factorLabels: Record<FactorKey, string>;
   /** What each climate class means, from risk-config.ts. */
   climateMeanings: Record<ClimateClass, string>;
 };
@@ -34,6 +43,7 @@ type SelectedAreaPanelProps = {
 export function SelectedAreaPanel({
   area,
   assessmentPeriod,
+  factorLabels,
   climateMeanings,
 }: SelectedAreaPanelProps) {
   return (
@@ -71,7 +81,7 @@ export function SelectedAreaPanel({
                 Out of 100. Not a probability or a forecast.
               </p>
             ) : (
-              <MissingInputs risk={area.risk} />
+              <MissingInputs risk={area.risk} factorLabels={factorLabels} />
             )}
           </>
         ) : (
@@ -90,6 +100,7 @@ export function SelectedAreaPanel({
           <FactorBreakdown
             contributions={area.risk.contributions}
             score={area.risk.score}
+            factorLabels={factorLabels}
           />
         </div>
       )}
@@ -105,8 +116,9 @@ export function SelectedAreaPanel({
             {climateMeanings[area.climateClass]}
           </p>
           <p className="mt-1 text-stone-600">
-            Based on estimated rainfall for {formatMonth(assessmentPeriod)}. Not
-            a measure of disease risk, and not part of the index.
+            {area.climateClass !== "Unassessed" &&
+              `Based on estimated rainfall for ${formatMonth(assessmentPeriod)}. `}
+            Not a measure of disease risk, and not part of the index.
           </p>
         </div>
       )}
