@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Component, useState, type ReactNode } from "react";
+import { DistrictRecords } from "@/components/district-records";
 import { LocationFilter } from "@/components/location-filter";
 import { RiskRegister } from "@/components/risk-register";
 import {
@@ -91,6 +92,8 @@ type DashboardProps = Pick<
   "areas" | "disease" | "assessmentPeriod" | "climate"
 > & {
   climateMeta: DatasetMeta;
+  diseaseMeta: DatasetMeta;
+  farmMeta: DatasetMeta;
   factorLabels: Record<FactorKey, string>;
   climateMeanings: Record<ClimateClass, string>;
 };
@@ -101,6 +104,8 @@ export function Dashboard({
   assessmentPeriod,
   climate,
   climateMeta,
+  diseaseMeta,
+  farmMeta,
   factorLabels,
   climateMeanings,
 }: DashboardProps) {
@@ -169,24 +174,33 @@ export function Dashboard({
       </div>
 
       <section
-        aria-labelledby="climate-heading"
+        aria-labelledby="records-heading"
         className="min-w-0 rounded-lg border border-stone-200 bg-white p-6"
       >
-        <h2 id="climate-heading" className="font-semibold text-forest-800">
-          Climate trends
+        <h2 id="records-heading" className="font-semibold text-forest-800">
+          Climate, disease and farm records
         </h2>
         {selectedArea ? (
-          <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
-            <ClimateCharts
+          <>
+            <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
+              <ClimateCharts
+                area={selectedArea}
+                climate={climate}
+                climateMeta={climateMeta}
+              />
+            </PanelBoundary>
+            {/* Outside the boundary, so a chart failure does not hide them. */}
+            <DistrictRecords
               area={selectedArea}
-              climate={climate}
-              climateMeta={climateMeta}
+              disease={disease}
+              diseaseMeta={diseaseMeta}
+              farmMeta={farmMeta}
             />
-          </PanelBoundary>
+          </>
         ) : (
           <p className="mt-2 text-sm text-stone-600">
             Choose a district from the menu, the map or the risk register to
-            see its rainfall, humidity and temperature.
+            see its climate, disease and farm records.
           </p>
         )}
       </section>

@@ -83,6 +83,19 @@ export type AreaAssessment = {
   risk: RiskAssessment;
   /** Shown beside the risk index, never part of it. */
   climateClass: ClimateClass;
+  /** Shown with the climate charts. The risk index never reads them. */
+  records: DistrictRecords;
+};
+
+/** One district's disease and farm records (T9b). */
+export type DistrictRecords = {
+  /**
+   * One entry per date in the whole disease dataset, oldest first. `record` is
+   * `null` when the district has no accepted row for that date.
+   */
+  observations: { observationDate: string; record: DiseaseRecord | null }[];
+  /** `null` when the district has no accepted row. */
+  farm: FarmRecord | null;
 };
 
 export type DashboardData = {
