@@ -54,14 +54,15 @@ export function DistrictRecords({
 }: DistrictRecordsProps) {
   const { displayName } = area.location;
   const { observations, farm } = area.records;
+  const [genus, ...species] = disease.split(" ");
 
   return (
     <div className="mt-6 border-t border-stone-200 pt-4">
       <p className="text-sm text-stone-800">
         Disease and farm records for{" "}
         <span className="font-semibold">{displayName}</span>. They are not used
-        to calculate the demonstration risk index, which has its own simulated
-        values for each factor.
+        to calculate the demonstration risk index, which uses a separate set of
+        factor values.
       </p>
       <div className="mt-4 grid gap-6 lg:grid-cols-2">
         <RecordBlock title="Disease observations" meta={diseaseMeta}>
@@ -74,7 +75,11 @@ export function DistrictRecords({
           >
             <table className="w-full border-collapse text-left text-sm">
               <caption className="pb-1 text-left text-stone-600">
-                <em>{disease}</em>
+                <span className="sr-only">
+                  Disease observations, {displayName}:{" "}
+                </span>
+                {/* Only the genus is in italics: Phytophthora spp. */}
+                <em>{genus}</em> {species.join(" ")}
               </caption>
               <thead className="border-b-2 border-stone-300 align-bottom text-stone-800">
                 <tr>

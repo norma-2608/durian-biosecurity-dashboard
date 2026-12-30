@@ -104,7 +104,7 @@ page.tsx (server, build time)
 
 **Why this keeps the panels consistent (brief §6, acceptance criteria):** every panel reads from the same `areas` array, computed once by the same engine, and the same `selectedLocationId`. No panel holds its own copy of risk data, so the map and the register cannot disagree.
 
-**Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
+**Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset, rejected rows included. Only a rejected row whose date is itself invalid cannot be placed; it appears in the validation report. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two farm rows for one district, whatever their dates, and two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
 
 **Climate charts (T9).** Three separate charts, one per measure, so no chart has two scales. Recharts is fetched only once a district is chosen. The charts show every month of the dataset's period: a `null` value, or a month with no accepted row, is a gap and is also named in words, because a missing rainfall bar looks the same as 0 mm. All districts share the same scales. The colour is blue, because green, amber and red belong to the risk index. An error boundary keeps a chart failure inside its own panel, as for the map.
 
@@ -640,7 +640,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-config.ts` | T2 | T4b (climate class cut-offs) | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
 | `climate-class.ts` | T4b | | ☑ |
-| `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
+| `data-validation.ts` | T4 | T9b (`isDate` shared with `load-data.ts`), T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | T9b (district records) | ☑ |
 | `format.ts` | T5 | T8 (weights as percentages), T9b (dates) | ☑ |
 | `auth.ts` | T13 | | ☐ |

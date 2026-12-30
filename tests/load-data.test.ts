@@ -109,6 +109,22 @@ describe("loadDashboardData: disease and farm records", () => {
 });
 
 describe("buildDashboardData: missing records", () => {
+  it("keeps a date whose rows were all rejected, but not an impossible date", () => {
+    const files = raw();
+    for (const row of files.disease.records) {
+      if (row.observationDate === "2026-06-15") row.incidencePct = 112;
+      if (row.observationDate === "2026-11-15") {
+        row.observationDate = "2026-02-30";
+      }
+    }
+    for (const { records } of buildDashboardData(files).areas) {
+      expect(records.observations).toMatchObject([
+        { observationDate: "2026-01-15", record: { disease: "Phytophthora spp." } },
+        { observationDate: "2026-06-15", record: null },
+      ]);
+    }
+  });
+
   it("puts dates in order and keeps a district without any rows", () => {
     const files = raw();
     files.disease.records = files.disease.records

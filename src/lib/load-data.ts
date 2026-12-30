@@ -9,7 +9,7 @@ import farms from "@/data/farms.json";
 import locations from "@/data/locations.json";
 import riskFactors from "@/data/risk-factors.json";
 import { classifyClimate } from "@/lib/climate-class";
-import { validateDatasets, type RawDatasets } from "@/lib/data-validation";
+import { isDate, validateDatasets, type RawDatasets } from "@/lib/data-validation";
 import { assessRisk } from "@/lib/risk-engine";
 import type { DashboardData, RiskFactorInput } from "@/types";
 
@@ -63,9 +63,13 @@ export function buildDashboardData(raw: RawDatasets): DashboardData {
   }
 
   // Every district shows the same dates, so a rejected row leaves a visible
-  // "no valid record" instead of disappearing.
+  // "no valid record" instead of disappearing. The dates come from the file as
+  // it was, so a date stays even if all its rows were rejected.
+  const { records: diseaseRows } = raw.disease as {
+    records: ({ observationDate?: unknown } | null)[];
+  };
   const observationDates = [
-    ...new Set(data.disease.records.map((r) => r.observationDate)),
+    ...new Set(diseaseRows.map((row) => row?.observationDate).filter(isDate)),
   ].sort();
 
   const areas = data.locations.records.map((location) => {
