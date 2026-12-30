@@ -112,7 +112,7 @@ Leaflet needs `window`, so `risk-map.tsx` is loaded with `next/dynamic(..., { ss
 - **MVP:** one marker per pilot area at a verified **district-level** reference point. No farm coordinates, ever.
 - **Not in the MVP:** district boundary polygons. They are on the roadmap (§14) and would be added only from a source whose licence is verified and recorded.
 - Each marker is coloured by classification **and** carries a text label (and an accessible name), so colour is never the only signal. The visible label is a letter (H, M, L or U), explained by a key above the map, because 21 full labels would overlap.
-- Where markers overlap, High is drawn on top, then Unassessed, Moderate and Low. The selected marker goes above them all.
+- Where markers overlap, High is drawn on top, then Unassessed, Moderate and Low. The selected marker goes above them all. Tooltips are hidden on phones, where the selected-area panel just below the map shows the same result.
 - A failed map stays inside its own panel: an error boundary in `dashboard.tsx` catches a map that cannot load, and a message appears if only the background tiles fail.
 
 ### 4.4 Second page: Data Map (`/data-map`)
