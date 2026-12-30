@@ -1,5 +1,6 @@
 // Shared types for the Durian Biosecurity Dashboard.
-// Risk types from T2 (ARCHITECTURE §6.1), dataset types from T4 (§5.1).
+// Risk types from T2 (ARCHITECTURE §6.1), dataset types from T4 (§5.1),
+// climate class types from T4b (§6.5).
 // Data Map source types come in T14.
 
 /**
@@ -57,6 +58,20 @@ export type RiskConfig = {
   thresholds: { moderate: number; high: number };
   actions: Record<RiskClass | "Unassessed", string>;
   indexName: string;
+  status: string;
+};
+
+// ---- Climate class (T4b) ----
+
+/** Shown beside the risk index. It is never a disease-risk class. */
+export type ClimateClass = RiskClass | "Unassessed";
+
+/** Shape of `CLIMATE_CLASS_CONFIG` in `src/lib/risk-config.ts`. */
+export type ClimateClassConfig = {
+  /** Lowest rainfall, in mm for the assessment month, for each class. */
+  rainfallMm: { moderate: number; high: number };
+  /** What each class means, in words for the interface. */
+  meanings: Record<ClimateClass, string>;
   status: string;
 };
 
