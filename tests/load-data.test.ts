@@ -119,7 +119,10 @@ describe("buildDashboardData: missing records", () => {
     }
     for (const { records } of buildDashboardData(files).areas) {
       expect(records.observations).toMatchObject([
-        { observationDate: "2026-01-15", record: { disease: "Phytophthora spp." } },
+        {
+          observationDate: "2026-01-15",
+          record: { disease: "Phytophthora spp." },
+        },
         { observationDate: "2026-06-15", record: null },
       ]);
     }

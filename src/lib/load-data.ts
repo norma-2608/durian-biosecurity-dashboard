@@ -9,7 +9,11 @@ import farms from "@/data/farms.json";
 import locations from "@/data/locations.json";
 import riskFactors from "@/data/risk-factors.json";
 import { classifyClimate } from "@/lib/climate-class";
-import { isDate, validateDatasets, type RawDatasets } from "@/lib/data-validation";
+import {
+  isDate,
+  validateDatasets,
+  type RawDatasets,
+} from "@/lib/data-validation";
 import { assessRisk } from "@/lib/risk-engine";
 import type { DashboardData, RiskFactorInput } from "@/types";
 
