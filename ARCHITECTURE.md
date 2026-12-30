@@ -313,12 +313,12 @@ A label beside the demonstration risk index, never part of it. `climate-class.ts
 
 | Class | Rainfall, November 2026 | Label in the interface |
 | --- | --- | --- |
-| High | 324 mm or more | As wet as the wetter five reference districts |
-| Moderate | 175 mm to below 324 mm | As wet as the drier five reference districts |
+| High | 324 mm or more | On the wetter side of the ten reference districts |
+| Moderate | 175 mm to below 324 mm | On the drier side of the ten reference districts |
 | Low | Below 175 mm | Drier than all ten reference districts |
 | Unassessed | `null` | No rainfall data |
 
-- 324 mm is the midpoint between Pekan (353.8 mm) and Bentong (293.8 mm). 175 mm is Hulu Perak (175.3 mm), the driest of the ten.
+- 324 mm is the midpoint between Pekan (353.8 mm) and Bentong (293.8 mm), 323.8 mm, rounded to a whole number. It is a dividing line: a High district can be slightly drier than the wetter five (Raub, Gua Musang and Tangkak are). 175 mm is Hulu Perak (175.3 mm), the driest of the ten.
 - The cut-offs live in `risk-config.ts`. They are relative to ten districts in one month, not scientific disease thresholds.
 - The interface says "climate class", never "disease risk". Map marker colours stay with the risk index.
 - The climate grid is about 25 km. Hulu Langat shares a grid cell with Petaling, Barat Daya with Bandar Baharu and Kuala Muda with Yan, so each pair has the same class by construction. The interface says so.

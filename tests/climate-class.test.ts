@@ -53,6 +53,10 @@ describe("CLIMATE_CLASS_CONFIG", () => {
       expect(meaning.trim()).not.toBe("");
       expect(meaning).not.toMatch(/risk|disease/i);
     }
+    // Some High districts are drier than all of the wetter five, so the label
+    // may only say which side of the dividing line a district is on.
+    expect(meanings.High).toContain("wetter side");
+    expect(meanings.Moderate).toContain("drier side");
     expect(status).toContain("not a measure of disease risk");
   });
 });
