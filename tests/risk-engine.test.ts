@@ -69,6 +69,18 @@ describe("assessRisk: scores and classes", () => {
     },
   );
 
+  it.each([
+    [39.999999, "Low"],
+    [69.999999, "Moderate"],
+  ] as const)(
+    "does not let the tolerance lift a score that is really below (%d → %s)",
+    (value, classification) => {
+      expect(assessed(assessRisk(all(value))).classification).toBe(
+        classification,
+      );
+    },
+  );
+
   it("classifies from the unrounded score (69.96 would display as 70.0)", () => {
     const result = assessed(assessRisk(all(69.96)));
     expect(result.score).toBeCloseTo(69.96, 9);
@@ -186,17 +198,38 @@ describe("assessRisk: purity and configuration", () => {
         rainfall: { ...RISK_CONFIG.factors.rainfall, weight: 0.2 },
         diseaseHistory: { ...RISK_CONFIG.factors.diseaseHistory, weight: 0.3 },
       },
-      inputRange: { min: 0, max: 90 },
       thresholds: { moderate: 10, high: 25 },
-      actions: { ...RISK_CONFIG.actions, High: "Custom action" },
+      actions: { ...RISK_CONFIG.actions, High: "Custom high" },
     };
     // 0.3 × 90 = 27: High under the custom config, Low under the default.
     const factors = input(0, 0, 0, 90, 0);
     const result = assessed(assessRisk(factors, custom));
     expect(result.score).toBeCloseTo(27, 9);
     expect(result.classification).toBe("High");
-    expect(result.action).toBe("Custom action");
+    expect(result.action).toBe("Custom high");
     expect(assessed(assessRisk(factors)).classification).toBe("Low");
-    expect(assessRisk(all(95), custom).status).toBe("unassessed");
+  });
+
+  it("uses the input range and Unassessed action from a custom configuration", () => {
+    const custom: RiskConfig = {
+      ...RISK_CONFIG,
+      inputRange: { min: 10, max: 90 },
+      actions: { ...RISK_CONFIG.actions, Unassessed: "Custom unassessed" },
+    };
+    const expected = (reason: "missing" | "invalid") => ({
+      status: "unassessed",
+      reason,
+      fields: ["humidity"],
+      action: "Custom unassessed",
+    });
+    expect(assessRisk({ ...all(50), humidity: 5 }, custom)).toEqual(
+      expected("invalid"),
+    );
+    expect(assessRisk({ ...all(50), humidity: 95 }, custom)).toEqual(
+      expected("invalid"),
+    );
+    expect(assessRisk({ ...all(50), humidity: null }, custom)).toEqual(
+      expected("missing"),
+    );
   });
 });
