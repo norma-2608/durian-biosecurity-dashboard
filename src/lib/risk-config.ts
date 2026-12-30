@@ -1,7 +1,8 @@
 // Risk configuration: the only place weights, thresholds and action text live.
 //
-// Every value below is a DEMONSTRATION ASSUMPTION taken word for word from
-// brief.md §8. None is a validated scientific parameter. The resulting index
+// Every value below is a DEMONSTRATION ASSUMPTION, not a validated scientific
+// parameter. Weights, thresholds, input range, factor names and actions come
+// from brief.md §8; the index name comes from ARCHITECTURE.md §6.4. The index
 // is not a probability of infection, an outbreak forecast or an official DOA
 // risk classification. See ARCHITECTURE.md §6.3.
 
