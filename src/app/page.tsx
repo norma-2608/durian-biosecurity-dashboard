@@ -12,7 +12,10 @@ const factorLabels = Object.fromEntries(
 
 // Runs at build time. A fatal data problem throws here and fails the build.
 export default function DashboardPage() {
-  const { areas, disease, assessmentPeriod, metadata } = loadDashboardData();
+  const { areas, disease, assessmentPeriod, climate, metadata } =
+    loadDashboardData();
+  const climateMeta = metadata.find(({ datasetId }) => datasetId === "climate");
+  if (!climateMeta) throw new Error("The climate dataset has no metadata");
 
   return (
     <>
@@ -31,11 +34,13 @@ export default function DashboardPage() {
         tabIndex={-1}
         className="mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6"
       >
-        {/* T9 adds the climate series; T10 adds the metadata and report. */}
+        {/* T10 adds the metadata and report. */}
         <Dashboard
           areas={areas}
           disease={disease}
           assessmentPeriod={assessmentPeriod}
+          climate={climate}
+          climateMeta={climateMeta}
           factorLabels={factorLabels}
           climateMeanings={CLIMATE_CLASS_CONFIG.meanings}
         />
