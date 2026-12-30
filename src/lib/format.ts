@@ -25,6 +25,11 @@ export function formatScore(score: number): string {
   return (Math.round((score + 1e-9) * 10) / 10).toFixed(1);
 }
 
+/** A weight as a percentage: 0.25 → "25%", 0.125 → "12.5%". */
+export function formatWeight(weight: number): string {
+  return `${Math.round(weight * 1000) / 10}%`;
+}
+
 /** "2026-11" → "November 2026". Text in, text out: no time zone involved. */
 export function formatMonth(month: string): string {
   const [year, number] = month.split("-");

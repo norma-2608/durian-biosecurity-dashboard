@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMonth, formatScore } from "@/lib/format";
+import { formatMonth, formatScore, formatWeight } from "@/lib/format";
 
 describe("formatScore", () => {
   it.each([
@@ -13,6 +13,17 @@ describe("formatScore", () => {
     [100, "100.0"],
   ])("%d → %s", (score, expected) => {
     expect(formatScore(score)).toBe(expected);
+  });
+});
+
+describe("formatWeight", () => {
+  it.each([
+    [0.25, "25%"],
+    [0.1, "10%"],
+    [0.07, "7%"],
+    [0.125, "12.5%"],
+  ])("%d → %s", (weight, expected) => {
+    expect(formatWeight(weight)).toBe(expected);
   });
 });
 

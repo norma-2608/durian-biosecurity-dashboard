@@ -3,11 +3,13 @@
 import dynamic from "next/dynamic";
 import { Component, useState, type ReactNode } from "react";
 import { LocationFilter } from "@/components/location-filter";
-import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { RiskRegister } from "@/components/risk-register";
+import {
+  SELECTED_AREA_ID,
+  SelectedAreaPanel,
+} from "@/components/selected-area-panel";
 import { SummaryCards } from "@/components/summary-cards";
-import { formatScore } from "@/lib/format";
-import type { AreaAssessment, DashboardData } from "@/types";
+import type { ClimateClass, DashboardData, FactorKey } from "@/types";
 
 // Browser only: Leaflet needs `window`, which the build does not have.
 const RiskMap = dynamic(
@@ -69,61 +71,20 @@ function Placeholder({ id, title }: PlaceholderProps) {
   );
 }
 
-// Short version of the panel. T8 replaces it with the full one.
-function SelectedArea({ area }: { area: AreaAssessment | undefined }) {
-  return (
-    <section
-      aria-labelledby="selected-area-heading"
-      className="rounded-lg border border-stone-200 bg-white p-6"
-    >
-      <h2
-        id="selected-area-heading"
-        className="font-semibold text-forest-800"
-      >
-        Selected area
-      </h2>
-      {/* Read out in full, by screen readers, when the selection changes. */}
-      <div aria-live="polite" aria-atomic="true" className="mt-2">
-        {area ? (
-          <>
-            <p className="text-xl font-bold">{area.location.displayName}</p>
-            <p className="text-sm text-stone-600">{area.location.state}</p>
-            <p className="mt-4 text-sm font-semibold text-stone-600">
-              Demonstration risk index
-            </p>
-            <p className="mt-1 flex items-center gap-3">
-              {area.risk.status === "assessed" && (
-                <span className="text-3xl font-bold">
-                  {formatScore(area.risk.score)}
-                </span>
-              )}
-              <RiskBadge label={riskLabel(area.risk)} />
-            </p>
-            <p className="mt-1 text-sm text-stone-600">
-              {area.risk.status === "assessed"
-                ? "Out of 100. Not a probability or a forecast."
-                : "No score, because some information is missing or invalid."}
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-stone-600">
-            Choose a district to see its result.
-          </p>
-        )}
-      </div>
-    </section>
-  );
-}
-
 type DashboardProps = Pick<
   DashboardData,
   "areas" | "disease" | "assessmentPeriod"
->;
+> & {
+  factorLabels: Record<FactorKey, string>;
+  climateMeanings: Record<ClimateClass, string>;
+};
 
 export function Dashboard({
   areas,
   disease,
   assessmentPeriod,
+  factorLabels,
+  climateMeanings,
 }: DashboardProps) {
   // The one shared selection. Every panel reads it or sets it.
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -141,11 +102,22 @@ export function Dashboard({
             districts
           </p>
         </div>
-        <LocationFilter
-          areas={areas}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
+        <div className="w-full sm:w-72">
+          <LocationFilter
+            areas={areas}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+          {/* On narrow screens the result is far below the menu. */}
+          {selectedArea && (
+            <a
+              href={`#${SELECTED_AREA_ID}`}
+              className="mt-2 inline-block py-1 text-sm font-semibold text-forest-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 lg:hidden"
+            >
+              See the result for {selectedArea.location.displayName}
+            </a>
+          )}
+        </div>
       </div>
 
       <SummaryCards
@@ -170,7 +142,12 @@ export function Dashboard({
             />
           </MapBoundary>
         </section>
-        <SelectedArea area={selectedArea} />
+        <SelectedAreaPanel
+          area={selectedArea}
+          assessmentPeriod={assessmentPeriod}
+          factorLabels={factorLabels}
+          climateMeanings={climateMeanings}
+        />
       </div>
 
       <Placeholder id="climate-trends" title="Climate trends" />

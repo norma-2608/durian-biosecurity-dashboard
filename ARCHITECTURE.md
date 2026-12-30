@@ -91,7 +91,7 @@ page.tsx (server, build time)
            ├─ <SummaryCards areas>
            ├─ <RiskMap areas selected>              → setSelected(id)
            │     (dynamic import, ssr: false)
-           ├─ <SelectedAreaPanel area>
+           ├─ <SelectedAreaPanel area factorLabels climateMeanings>
            │     ├─ <FactorBreakdown contributions>
            │     └─ <Recommendations classification>
            ├─ <ClimateCharts series selected>
@@ -411,7 +411,7 @@ types  ◄──  lib (config, engine, validation, load)  ◄──  app/page.ts
 ```
 
 - `lib/` never imports React or components. `lib/auth.ts` is the only file that imports the Neon SDK on the server, and no client component imports it.
-- Components import types and `format.ts` only. They never import `risk-engine.ts` or `risk-config.ts` directly. The exception is `methodology-panel.tsx`, which reads `risk-config.ts` to **display** the weights, so the methodology shown on screen is always the one actually in use. (A second exception for T16 would need a decision; see §4.5.)
+- Components import types and `format.ts` only. They never import `risk-engine.ts` or `risk-config.ts` directly. The exception is `methodology-panel.tsx`, which reads `risk-config.ts` to **display** the weights, so the methodology shown on screen is always the one actually in use. Other wording from `risk-config.ts` reaches a component as a prop: `page.tsx` passes the factor names and climate class meanings to the selected-area panel (T8). (A second exception for T16 would need a decision; see §4.5.)
 
 ## 8. User interface structure
 
@@ -441,6 +441,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 
 - **Risk colours** are defined once as Tailwind theme tokens and used only through `<RiskBadge>` and the map markers, which share its colours: green for Low, amber for Moderate, red for High, grey for Unassessed, always with a text label.
 - **Accessibility:** the register is a real `<table>`, and rows are selectable with the keyboard. The filter is a native `<select>`. Map markers have accessible names, and the filter and register give a full non-map path through the dashboard. Focus order follows the visual order.
+- **Narrow screens:** the selected-area panel sits below the map, far from the district menu, so a link under the menu leads to the result once a district is chosen (T8).
 - **Empty and error states:** no selection shows a prompt to choose an area. A failed map shows a message, and the rest of the page keeps working. Rejected data rows are listed in the validation report.
 - **No official branding** (DOA or MET logos, crests) without permission.
 
@@ -467,7 +468,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
 | `climate-class` | Vitest | 174.9 → Low; 175 → Moderate; 323.9 → Moderate; 324 → High; `null` → Unassessed; the ten reference districts split five High, five Moderate |
 | `load-data` | Vitest | One assessment per area, in order; no factor record → Unassessed; two records for one area → build fails; unknown location → build fails |
-| `format` | Vitest | Scores to 1 d.p.; month and period names |
+| `format` | Vitest | Scores to 1 d.p.; weights as percentages; month and period names |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
 | Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 21 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
 
@@ -591,7 +592,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
 | `layout.tsx` | T1 | | ☐ |
-| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`) | ☑ |
+| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (factor names, climate class meanings) | ☑ |
 | `not-found.tsx`, `error.tsx` | T1 | | ☐ |
 | `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
@@ -612,8 +613,8 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-badge.tsx` | T5 | T7 (colours shared with the map markers) | ☑ |
 | `risk-register.tsx` | T6 | | ☑ |
 | `risk-map.tsx` | T7 | | ☑ |
-| `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☐ |
-| `factor-breakdown.tsx` | T8 | | ☐ |
+| `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☑ |
+| `factor-breakdown.tsx` | T8 | | ☑ |
 | `climate-chart.tsx` | T9 | | ☐ |
 | `recommendations.tsx` | T10 | | ☐ |
 | `methodology-panel.tsx` | T10 | | ☐ |
@@ -629,7 +630,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `climate-class.ts` | T4b | | ☑ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | | ☑ |
-| `format.ts` | T5 | | ☑ |
+| `format.ts` | T5 | T8 (weights as percentages) | ☑ |
 | `auth.ts` | T13 | | ☐ |
 | `auth-paths.ts` | T13 | | ☐ |
 
@@ -648,7 +649,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
 | `climate-class.test.ts` | T4b | | ☑ |
-| `load-data.test.ts`, `format.test.ts` | T5 | | ☑ |
+| `load-data.test.ts`, `format.test.ts` | T5 | T8 (weights) | ☑ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 
