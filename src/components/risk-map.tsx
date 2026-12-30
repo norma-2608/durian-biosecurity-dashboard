@@ -71,7 +71,11 @@ function bringIntoView(
   { location }: AreaAssessment,
   animate: boolean,
 ) {
-  map.panInside([location.lat, location.lon], { padding: [40, 40], animate });
+  map.panInside([location.lat, location.lon], {
+    paddingTopLeft: [72, 40], // Clear of the zoom buttons on the left.
+    paddingBottomRight: [40, 40],
+    animate,
+  });
 }
 
 type DistrictMarkerProps = {
@@ -149,12 +153,14 @@ function DistrictMarker({
         offset={[0, -MARKER_SIZE / 2]}
         className="hidden sm:block"
       >
-        <span className="block text-sm font-bold">{location.displayName}</span>
-        <span className="block text-sm">
-          {risk.status === "assessed"
-            ? `Demonstration risk index ${formatScore(risk.score)} (${label})`
-            : `No score (${label})`}
-        </span>
+        <div className="w-44 text-sm whitespace-normal">
+          <span className="block font-bold">{location.displayName}</span>
+          <span className="block">
+            {risk.status === "assessed"
+              ? `Demonstration risk index ${formatScore(risk.score)} (${label})`
+              : `No score (${label})`}
+          </span>
+        </div>
       </Tooltip>
     </Marker>
   );
@@ -253,12 +259,13 @@ export function RiskMap({ areas, selectedId, onSelect }: RiskMapProps) {
         {backgroundGaps &&
           "Some or all of the background map could not be loaded. The markers and the rest of the dashboard still work."}
       </p>
-      {/* `isolate` keeps Leaflet's layers below the rest of the page. */}
+      {/* `isolate` keeps Leaflet's layers below the rest of the page. The margin
+          keeps the zoom buttons above the map credit on narrow phones. */}
       <MapContainer
         bounds={bounds}
         // Room for the northernmost tooltip and, at the bottom, the map credit.
-        boundsOptions={{ paddingTopLeft: [24, 48], paddingBottomRight: [24, 40] }}
-        className="isolate mt-2 h-96 rounded-md border border-stone-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:h-[34rem]"
+        boundsOptions={{ paddingTopLeft: [24, 60], paddingBottomRight: [24, 28] }}
+        className="isolate mt-2 [&_.leaflet-control-zoom]:mb-7! h-[25rem] rounded-md border border-stone-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:h-[34rem]"
         // Half steps let a phone start closer in, so fewer markers overlap.
         zoomSnap={0.5}
         // The page must still scroll when the pointer is over the map.
