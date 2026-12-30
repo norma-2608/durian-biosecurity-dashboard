@@ -9,7 +9,12 @@ import {
   SelectedAreaPanel,
 } from "@/components/selected-area-panel";
 import { SummaryCards } from "@/components/summary-cards";
-import type { ClimateClass, DashboardData, FactorKey } from "@/types";
+import type {
+  ClimateClass,
+  DashboardData,
+  DatasetMeta,
+  FactorKey,
+} from "@/types";
 
 // Browser only: Leaflet needs `window`, which the build does not have.
 const RiskMap = dynamic(
@@ -22,12 +27,24 @@ const RiskMap = dynamic(
   },
 );
 
+// Browser only, and fetched once a district is chosen: Recharts is large.
+const ClimateCharts = dynamic(
+  () =>
+    import("@/components/climate-chart").then((module) => module.ClimateCharts),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="mt-1 text-sm text-stone-600">Loading the charts…</p>
+    ),
+  },
+);
+
 /**
- * Keeps a map failure inside the map panel. Without it, the error page would
+ * Keeps a failure inside its own panel. Without it, the error page would
  * replace the whole dashboard. React logs the detail to the console.
  */
-class MapBoundary extends Component<
-  { children: ReactNode },
+class PanelBoundary extends Component<
+  { message: string; children: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -40,9 +57,7 @@ class MapBoundary extends Component<
     if (!this.state.failed) return this.props.children;
     return (
       <p role="alert" className="mt-1 text-sm text-stone-800">
-        The map could not be loaded. You can still choose a district from the
-        District menu or the risk register. Reload the page to try the map
-        again.
+        {this.props.message}
       </p>
     );
   }
@@ -73,8 +88,9 @@ function Placeholder({ id, title }: PlaceholderProps) {
 
 type DashboardProps = Pick<
   DashboardData,
-  "areas" | "disease" | "assessmentPeriod"
+  "areas" | "disease" | "assessmentPeriod" | "climate"
 > & {
+  climateMeta: DatasetMeta;
   factorLabels: Record<FactorKey, string>;
   climateMeanings: Record<ClimateClass, string>;
 };
@@ -83,6 +99,8 @@ export function Dashboard({
   areas,
   disease,
   assessmentPeriod,
+  climate,
+  climateMeta,
   factorLabels,
   climateMeanings,
 }: DashboardProps) {
@@ -134,13 +152,13 @@ export function Dashboard({
           <h2 id="map-heading" className="font-semibold text-forest-800">
             Risk map
           </h2>
-          <MapBoundary>
+          <PanelBoundary message="The map could not be loaded. You can still choose a district from the District menu or the risk register. Reload the page to try the map again.">
             <RiskMap
               areas={areas}
               selectedId={selectedId}
               onSelect={setSelectedId}
             />
-          </MapBoundary>
+          </PanelBoundary>
         </section>
         <SelectedAreaPanel
           area={selectedArea}
@@ -150,7 +168,29 @@ export function Dashboard({
         />
       </div>
 
-      <Placeholder id="climate-trends" title="Climate trends" />
+      <section
+        aria-labelledby="climate-heading"
+        className="min-w-0 rounded-lg border border-stone-200 bg-white p-6"
+      >
+        <h2 id="climate-heading" className="font-semibold text-forest-800">
+          Climate trends
+        </h2>
+        {selectedArea ? (
+          <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
+            <ClimateCharts
+              area={selectedArea}
+              climate={climate}
+              climateMeta={climateMeta}
+            />
+          </PanelBoundary>
+        ) : (
+          <p className="mt-2 text-sm text-stone-600">
+            Choose a district from the menu, the map or the risk register to
+            see its rainfall, humidity and temperature.
+          </p>
+        )}
+      </section>
+
       <RiskRegister
         areas={areas}
         disease={disease}
