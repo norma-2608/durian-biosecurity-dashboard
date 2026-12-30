@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.5, sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.6, threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -260,6 +260,7 @@ A **discriminated union** means a component cannot display a score for an Unasse
 | Out of range, `NaN`, `Infinity`, non-number | `unassessed`, reason `invalid` (rejected, never clamped) |
 | Missing and invalid together | `invalid` takes precedence; `fields` lists the invalid inputs |
 | Classification | Low < 40 ≤ Moderate < 70 ≤ High, using the **unrounded** score |
+| Threshold tolerance | A score counts as reaching a threshold when `score >= threshold - 1e-9`. Decimal weights can make a score that is exactly 40 or 70 on paper compute as 39.99999999999999 or 69.99999999999999. The tolerance corrects that computer arithmetic only: it is not a scientific parameter, it is used only in the comparison, and the returned score is never changed. 39.99 is still Low and 69.99 is still Moderate |
 | Rounding | The engine never rounds. `format.ts` shows the score to 1 decimal place in the UI only |
 
 ### 6.3 Configuration
@@ -417,7 +418,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | Layer | Tool | What is tested |
 | --- | --- | --- |
 | `risk-config` | Vitest | Weights sum to 1.0 (within floating-point tolerance); thresholds are ordered; every factor has a weight; every class has an action |
-| `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score |
+| `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score; exact-threshold mixes that compute just below still classify correctly (in `FACTOR_KEYS` order, 0, 81, 4, 64, 37 → Moderate; 49, 99, 74, 99, 29 → High) |
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
 | Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 5 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
@@ -511,6 +512,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 4 Dec 2026 | **Scaffold on Next.js 16.5.0.** Tooling detail: Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader in `next.config.ts`, so there is no `postcss.config.mjs`. The starter's `cacheComponents` and `partialPrefetching` settings were removed to keep plain static pre-rendering (AD-2) | §3, AD-2, §16 |
 | 4 Dec 2026 | **Sign-in added (option A, gate access).** Neon's managed sign-in service; Neon holds accounts only; invite-only; every page behind sign-in | §4.6, AD-14, AD-15; scope-change-002-authentication.md |
 | 4 Dec 2026 | **Tickets renumbered.** T13 is sign-in; the Data Map moves to T14, verifying its entries to T15, the scenario control to T16. Earlier log entries keep their original numbers | §16; playbook §5 |
+| 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
