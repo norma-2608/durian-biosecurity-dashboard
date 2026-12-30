@@ -580,7 +580,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `types/index.ts` | T2 (risk types) | T4 (dataset types), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
-| `data-validation.ts` | T4 | T14 (`sources.json`) | ☐ |
+| `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | | ☐ |
 | `format.ts` | T5 | | ☐ |
 | `auth.ts` | T13 | | ☐ |
@@ -590,7 +590,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | | ☐ |
+| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | | ☑ |
 | `sources.json` | T14 (entries marked "To verify") | T15 (verified entries) | ☐ |
 
 ### `tests`
@@ -600,7 +600,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
-| `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☐ |
+| `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 
 ### Tickets that build no new file
