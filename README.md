@@ -22,4 +22,4 @@ npm run build   # create the production build
 
 T1 to T9 built: data, validation, risk engine, climate class, district filter, summary cards, risk register, risk map, selected-area panel and climate charts.
 
-The page shows the summary, the risk map, the chosen district's result with the factors behind it, and the risk register. The climate charts and methodology are still labelled placeholders. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
+The page shows the summary, the risk map, the chosen district's result with the factors behind it, its climate charts, and the risk register. The methodology panel is still a labelled placeholder. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
