@@ -1,6 +1,7 @@
 "use client"; // The dashboard's only client boundary (ARCHITECTURE §4.2).
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { Component, useState, type ReactNode } from "react";
 import { LocationFilter } from "@/components/location-filter";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { RiskRegister } from "@/components/risk-register";
@@ -8,19 +9,55 @@ import { SummaryCards } from "@/components/summary-cards";
 import { formatScore } from "@/lib/format";
 import type { AreaAssessment, DashboardData } from "@/types";
 
+// Browser only: Leaflet needs `window`, which the build does not have.
+const RiskMap = dynamic(
+  () => import("@/components/risk-map").then((module) => module.RiskMap),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="mt-1 text-sm text-stone-600">Loading the map…</p>
+    ),
+  },
+);
+
+/**
+ * Keeps a map failure inside the map panel. Without it, the error page would
+ * replace the whole dashboard. React logs the detail to the console.
+ */
+class MapBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p role="alert" className="mt-1 text-sm text-stone-800">
+        The map could not be loaded. You can still choose a district from the
+        District menu or the risk register. Reload the page to try the map
+        again.
+      </p>
+    );
+  }
+}
+
 type PlaceholderProps = {
   id: string;
   title: string;
-  className?: string;
 };
 
 // Labelled stand-in for a panel that a later ticket builds.
-function Placeholder({ id, title, className = "" }: PlaceholderProps) {
+function Placeholder({ id, title }: PlaceholderProps) {
   const headingId = `${id}-heading`;
   return (
     <section
       aria-labelledby={headingId}
-      className={`rounded-lg border border-dashed border-stone-300 bg-white p-6 ${className}`}
+      className="rounded-lg border border-dashed border-stone-300 bg-white p-6"
     >
       <h2 id={headingId} className="font-semibold text-forest-800">
         {title}
@@ -118,7 +155,21 @@ export function Dashboard({
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Placeholder id="map" title="Risk map" className="lg:col-span-2" />
+        <section
+          aria-labelledby="map-heading"
+          className="min-w-0 rounded-lg border border-stone-200 bg-white p-6 lg:col-span-2"
+        >
+          <h2 id="map-heading" className="font-semibold text-forest-800">
+            Risk map
+          </h2>
+          <MapBoundary>
+            <RiskMap
+              areas={areas}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+            />
+          </MapBoundary>
+        </section>
         <SelectedArea area={selectedArea} />
       </div>
 

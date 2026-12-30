@@ -10,8 +10,8 @@
   --color-forest-900: #14321d;
 
   /*
-   * Risk colours (brief §9). Use them only through <RiskBadge>, which always
-   * adds the text label. Each pair has a contrast of at least 4.5:1.
+   * Risk colours (brief §9). Use them only through <RiskBadge> and the map
+   * markers, which always add a text label. Each pair has a contrast of at least 4.5:1.
    */
   --color-risk-low: #1f7a3d;
   --color-on-risk-low: #ffffff;
