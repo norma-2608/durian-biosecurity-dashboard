@@ -20,6 +20,6 @@ npm run build   # create the production build
 
 ## Current status
 
-T1 to T7 built: data, validation, risk engine, climate class, district filter, summary cards, risk register and risk map.
+T1 to T8 built: data, validation, risk engine, climate class, district filter, summary cards, risk register, risk map and selected-area panel.
 
-The page shows the summary, the risk map, a short result for the chosen district and the risk register. The climate charts and methodology are still labelled placeholders. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
+The page shows the summary, the risk map, the chosen district's result with the factors behind it, and the risk register. The climate charts and methodology are still labelled placeholders. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
