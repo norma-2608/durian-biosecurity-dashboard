@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.6, threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.7, ten pilot districts (§5.2); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -192,15 +192,20 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
 
 ### 5.2 Data rules
 
-- **Location IDs** are shared across every dataset. The five pilot areas are:
+- **Location IDs** are shared across every dataset. The ten pilot areas are:
 
   | ID | Display name | State |
   | --- | --- | --- |
-  | `PHG-RAUB` | Raub | Pahang |
-  | `PHG-BENTONG` | Bentong | Pahang |
+  | `KTN-KOTABHARU` | Kota Bharu | Kelantan |
+  | `SGR-PETALING` | Petaling (Serdang) | Selangor |
+  | `KDH-YAN` | Yan | Kedah |
   | `JHR-SEGAMAT` | Segamat | Johor |
-  | `JHR-TANGKAK` | Tangkak | Johor |
-  | `PNG-BARATDAYA` | Barat Daya (Balik Pulau) | Pulau Pinang |
+  | `PHG-BENTONG` | Bentong | Pahang |
+  | `SGR-HULUSELANGOR` | Hulu Selangor | Selangor |
+  | `KDH-PADANGTERAP` | Padang Terap | Kedah |
+  | `PRK-HULUPERAK` | Hulu Perak | Perak |
+  | `PHG-PEKAN` | Pekan | Pahang |
+  | `KDH-BANDARBAHARU` | Bandar Baharu | Kedah |
 
   Inclusion is for demonstration only and does not imply observed disease or priority status (brief §5). Reference coordinates are verified from public sources in T4.
 - **Two kinds of validation failure** (§11):
@@ -421,7 +426,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score; exact-threshold mixes that compute just below still classify correctly (in `FACTOR_KEYS` order, 0, 81, 4, 64, 37 → Moderate; 49, 99, 74, 99, 29 → High) |
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
-| Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 5 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
+| Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 10 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
 
 Component tests are left out of the MVP on purpose. The logic that matters is in pure functions, and the smoke test covers the interface.
 
@@ -513,6 +518,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 4 Dec 2026 | **Sign-in added (option A, gate access).** Neon's managed sign-in service; Neon holds accounts only; invite-only; every page behind sign-in | §4.6, AD-14, AD-15; scope-change-002-authentication.md |
 | 4 Dec 2026 | **Tickets renumbered.** T13 is sign-in; the Data Map moves to T14, verifying its entries to T15, the scenario control to T16. Earlier log entries keep their original numbers | §16; playbook §5 |
 | 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
+| 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -573,7 +579,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `types/index.ts` | T2 (risk types) | T4 (dataset types), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | | ☑ |
-| `risk-engine.ts` | T3 | | ☐ |
+| `risk-engine.ts` | T3 | | ☑ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☐ |
 | `load-data.ts` | T5 | | ☐ |
 | `format.ts` | T5 | | ☐ |
@@ -593,7 +599,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
 | `risk-config.test.ts` | T2 | | ☑ |
-| `risk-engine.test.ts` | T3 | | ☐ |
+| `risk-engine.test.ts` | T3 | | ☑ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☐ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 

@@ -1,6 +1,6 @@
 # Durian Biosecurity Dashboard
 
-**Version:** 1.2 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026)  
+**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; ten pilot districts in §5, 30 December 2026)  
 **Capstone:** National Climate-Adaptive Biosecurity Framework for Malaysia’s Durian Industry  
 **Approach:** From Reactive Management to Proactive, Data-Driven Protection
 
@@ -34,7 +34,7 @@ All signed-in users access the same demonstration dashboard. Users sign in with 
 
 ## 5. MVP Scope
 
-Build one responsive dashboard covering one disease group and a small number of pilot areas. Suggested demonstration districts are Raub, Bentong, Segamat, Tangkak and Balik Pulau, subject to confirmation. Their inclusion does not imply observed disease or priority status.
+Build one responsive dashboard covering one disease group and a small number of pilot areas. The ten demonstration districts are Kota Bharu, Petaling (Serdang), Yan, Segamat, Bentong, Hulu Selangor, Padang Terap, Hulu Perak, Pekan and Bandar Baharu. They are shown at district level only; no village, road or farm is named. Their inclusion does not imply observed disease or priority status.
 
 The dashboard shall include:
 

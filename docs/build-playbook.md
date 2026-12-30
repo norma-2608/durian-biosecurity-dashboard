@@ -36,7 +36,7 @@
 
 These follow the book's brief template (1.1). They don't change the scope.
 
-**Purpose, for a real person:** "A state DOA plant-protection officer in Pahang planning next month's *Phytophthora* surveillance visits across Raub and Bentong." **Success:** without opening another file, that officer can say which pilot area to visit first, and why.
+**Purpose, for a real person:** "A state DOA plant-protection officer in Pahang planning next month's *Phytophthora* surveillance visits across Bentong and Pekan." **Success:** without opening another file, that officer can say which pilot area to visit first, and why.
 
 **User stories:**
 - As a DOA officer, I can see how many areas fall into each risk class, so that I know the overall picture at a glance.
@@ -98,7 +98,7 @@ Each ticket file in `tickets/` has a **Builds** section copied from ARCHITECTURE
 | T5 | Data pipeline, shared selection and overview | `load-data.ts`, `format.ts`, `dashboard.tsx`, `location-filter.tsx`, `risk-badge.tsx`, `summary-cards.tsx`; colour tokens; `page.tsx` wired | One engine run feeds everything; selecting in the filter sets the shared selection; cards show count, distribution, disease, period from engine output; RiskBadge = colour **plus** text; scores shown to 1 d.p. via `format.ts` only | Medium (largest ticket) |
 | T6 | Risk register table | `risk-register.tsx` | Columns as in brief §5.4; RiskBadge; selecting a row sets the shared selection; keyboard accessible; real `<table>` | Low |
 | T7 | GIS map | `risk-map.tsx`; adds Leaflet | Client-side only (no SSR error); markers coloured by class, with text and accessible names; clicking a marker sets the shared selection; OSM attribution visible; a failed map leaves the rest of the page working | Medium (SSR) |
-| T8 | Selected-area panel + consistency check | `selected-area-panel.tsx`, `factor-breakdown.tsx` | Shows the selected area's score, class and factor contributions; prompt when nothing is selected; Unassessed shows which inputs are missing; manual check that filter, map, register and panel agree for all 5 areas | Consistency |
+| T8 | Selected-area panel + consistency check | `selected-area-panel.tsx`, `factor-breakdown.tsx` | Shows the selected area's score, class and factor contributions; prompt when nothing is selected; Unassessed shows which inputs are missing; manual check that filter, map, register and panel agree for all 10 areas | Consistency |
 | T9 | Climate charts | `climate-chart.tsx`; adds Recharts | Rainfall, RH and temperature with units and dates for the selected area; gaps shown as gaps, not zeros | Data honesty |
 | T10 | Recommendations + methodology panel | `recommendations.tsx`, `methodology-panel.tsx` | Action derived from the classification; weights read from `risk-config.ts`; sources, periods, simulated flags and limitations visible; **validation report displayed**; the "70.0 but Moderate" rounding note | Credibility |
 | T11 | Polish | No new files | Empty/error states, mobile layout, focus order, no console errors | Low |
@@ -150,7 +150,7 @@ The book's five gates are Money, Secrets, Production, Deletes and Review. For th
 ## 9. Smoke test (run on every preview, ~10 minutes)
 
 1. The URL loads over https on a phone and a laptop, and the demo-data banner is visible.
-2. Each of the 5 districts can be selected; the map, register, charts and recommendation all agree.
+2. Each of the 10 districts can be selected; the map, register, charts and recommendation all agree.
 3. The deliberately incomplete area shows **Unassessed** (grey + text), not a score.
 4. Methodology, sources, dates and units are visible.
 5. A made-up URL shows a friendly 404.
