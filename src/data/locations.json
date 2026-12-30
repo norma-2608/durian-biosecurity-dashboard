@@ -9,7 +9,7 @@
     },
     "simulated": false,
     "licence": "GeoNames: CC BY 4.0. Wikipedia: CC BY-SA 4.0. latlong.net (KDH-BANDARBAHARU only): no open licence stated",
-    "notes": "Real public geography. One reference point per district, at its main town, its district seat or a town known for durian; not a farm or a disease observation. Every point was checked to lie inside its district, using the Department of Statistics Malaysia district boundaries (30 Dec 2026). The first ten districts are the reference group for the climate class; the other eleven are main durian districts selected by the project owner. Inclusion does not imply observed disease or priority status."
+    "notes": "Real public geography. One reference point per district, at its main town, its district seat or a town known for durian; not a farm or a disease observation. Every point was checked to lie inside its district, using the Department of Statistics Malaysia district boundaries (30 Dec 2026). The first ten districts are the reference group for the climate class; the other eleven are main durian districts selected by the project owner. Durian planted area by district: Department of Agriculture Malaysia, Statistik Tanaman Buah-Buahan 2024 (checked for the Johor, Kedah, Kelantan, Pahang and Perak districts; Selangor and Pulau Pinang still to be checked). Inclusion does not imply observed disease or priority status."
   },
   "records": [
     { "id": "KTN-KOTABHARU", "district": "Kota Bharu", "state": "Kelantan", "displayName": "Kota Bharu", "lat": 6.1236, "lon": 102.2433, "coordinateSource": "Kota Bharu town: GeoNames 1736376, cross-checked against Wikipedia, checked 30 Dec 2026" },

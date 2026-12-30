@@ -235,6 +235,26 @@ describe("the real datasets", () => {
     }
   });
 
+  it("give wetter districts a higher rainfall factor", () => {
+    const rows = data.riskFactors.records
+      .map(({ locationId, rainfall }) => ({
+        factor: rainfall ?? NaN,
+        mm:
+          data.climate.records.find(
+            (r) => r.locationId === locationId && r.month === "2026-11",
+          )?.rainfallMm ?? NaN,
+      }))
+      .sort((a, b) => a.mm - b.mm);
+    for (let i = 1; i < rows.length; i++) {
+      // Districts that share a climate grid cell share a factor.
+      if (rows[i].mm === rows[i - 1].mm) {
+        expect(rows[i].factor).toBe(rows[i - 1].factor);
+      } else {
+        expect(rows[i].factor).toBeGreaterThan(rows[i - 1].factor);
+      }
+    }
+  });
+
   it("show every class, with Padang Terap Unassessed", () => {
     const results = new Map(
       data.riskFactors.records.map((r) => [r.locationId, assessRisk(r)]),
