@@ -3,7 +3,12 @@ import { DemoDataBanner } from "@/components/demo-data-banner";
 import { SiteHeader } from "@/components/site-header";
 import { loadDashboardData } from "@/lib/load-data";
 import { CLIMATE_CLASS_CONFIG, RISK_CONFIG } from "@/lib/risk-config";
-import { FACTOR_KEYS, type FactorKey } from "@/types";
+import {
+  FACTOR_KEYS,
+  type DatasetId,
+  type DatasetMeta,
+  type FactorKey,
+} from "@/types";
 
 // Components may not import risk-config.ts, so its wording goes to them as props.
 const factorLabels = Object.fromEntries(
@@ -14,8 +19,11 @@ const factorLabels = Object.fromEntries(
 export default function DashboardPage() {
   const { areas, disease, assessmentPeriod, climate, metadata } =
     loadDashboardData();
-  const climateMeta = metadata.find(({ datasetId }) => datasetId === "climate");
-  if (!climateMeta) throw new Error("The climate dataset has no metadata");
+  const metaOf = (id: DatasetId): DatasetMeta => {
+    const meta = metadata.find(({ datasetId }) => datasetId === id);
+    if (!meta) throw new Error(`The ${id} dataset has no metadata`);
+    return meta;
+  };
 
   return (
     <>
@@ -40,7 +48,9 @@ export default function DashboardPage() {
           disease={disease}
           assessmentPeriod={assessmentPeriod}
           climate={climate}
-          climateMeta={climateMeta}
+          climateMeta={metaOf("climate")}
+          diseaseMeta={metaOf("disease")}
+          farmMeta={metaOf("farms")}
           factorLabels={factorLabels}
           climateMeanings={CLIMATE_CLASS_CONFIG.meanings}
         />
