@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Component, useState, type ReactNode } from "react";
 import { DistrictRecords } from "@/components/district-records";
 import { LocationFilter } from "@/components/location-filter";
+import { MethodologyPanel } from "@/components/methodology-panel";
 import { RiskRegister } from "@/components/risk-register";
 import {
   SELECTED_AREA_ID,
@@ -64,32 +65,9 @@ class PanelBoundary extends Component<
   }
 }
 
-type PlaceholderProps = {
-  id: string;
-  title: string;
-};
-
-// Labelled stand-in for a panel that a later ticket builds.
-function Placeholder({ id, title }: PlaceholderProps) {
-  const headingId = `${id}-heading`;
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-lg border border-dashed border-stone-300 bg-white p-6"
-    >
-      <h2 id={headingId} className="font-semibold text-forest-800">
-        {title}
-      </h2>
-      <p className="mt-1 text-sm text-stone-600">
-        {title}: coming soon. This panel is not built yet.
-      </p>
-    </section>
-  );
-}
-
 type DashboardProps = Pick<
   DashboardData,
-  "areas" | "disease" | "assessmentPeriod" | "climate"
+  "areas" | "disease" | "assessmentPeriod" | "climate" | "metadata" | "report"
 > & {
   climateMeta: DatasetMeta;
   diseaseMeta: DatasetMeta;
@@ -103,6 +81,8 @@ export function Dashboard({
   disease,
   assessmentPeriod,
   climate,
+  metadata,
+  report,
   climateMeta,
   diseaseMeta,
   farmMeta,
@@ -212,7 +192,7 @@ export function Dashboard({
         selectedId={selectedId}
         onSelect={setSelectedId}
       />
-      <Placeholder id="methodology" title="Methodology and sources" />
+      <MethodologyPanel areas={areas} metadata={metadata} report={report} />
     </div>
   );
 }
