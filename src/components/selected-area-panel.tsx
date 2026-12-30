@@ -68,7 +68,7 @@ export function SelectedAreaPanel({
             <h3 className="mt-4 text-sm font-semibold text-stone-800">
               Demonstration risk index
             </h3>
-            <p className="mt-1 flex items-center gap-3">
+            <p className="mt-1 flex flex-wrap items-center gap-3">
               {area.risk.status === "assessed" && (
                 <span className="text-3xl font-bold">
                   {formatScore(area.risk.score)}
