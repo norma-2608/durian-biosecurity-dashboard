@@ -34,7 +34,7 @@ All signed-in users access the same demonstration dashboard. Users sign in with 
 
 ## 5. MVP Scope
 
-Build one responsive dashboard covering one disease group and a small number of pilot areas. The ten demonstration districts are Kota Bharu, Petaling (Serdang), Yan, Segamat, Bentong, Hulu Selangor, Padang Terap, Hulu Perak, Pekan and Bandar Baharu. Eleven main durian districts, chosen by the project owner, are added to them: Hulu Langat, Kuala Selangor, Raub, Muar, Tangkak, Batu Pahat, Kota Tinggi, Barat Daya, Gua Musang, Larut, Matang and Selama, and Kuala Muda. All 21 are shown at district level only; no village, road or farm is named. Their inclusion does not imply observed disease or priority status.
+Build one responsive dashboard covering one disease group and a small number of pilot areas. The ten demonstration districts are Kota Bharu, Petaling (Serdang), Yan, Segamat, Bentong, Hulu Selangor, Padang Terap, Hulu Perak, Pekan and Bandar Baharu. Eleven selected durian-growing districts, chosen by the project owner, are added to them: Hulu Langat, Kuala Selangor, Raub, Muar, Tangkak, Batu Pahat, Kota Tinggi, Barat Daya, Gua Musang, Larut, Matang and Selama, and Kuala Muda. All 21 are shown at district level only; no village, road or farm is named. Their inclusion does not imply observed disease or priority status.
 
 The dashboard shall include:
 

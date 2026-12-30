@@ -207,7 +207,7 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
   | `PHG-PEKAN` | Pekan | Pahang |
   | `KDH-BANDARBAHARU` | Bandar Baharu | Kedah |
 
-  Eleven main durian districts are added in T4b (owner's selection, scope-change-003):
+  Eleven selected durian-growing districts are added in T4b (owner's selection, scope-change-003):
 
   | ID | Display name | State |
   | --- | --- | --- |
@@ -557,7 +557,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
 | 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
 | 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
-| 30 Dec 2026 | **Eleven main durian districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
+| 30 Dec 2026 | **Eleven selected durian-growing districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
 | 30 Dec 2026 | **Simulated rainfall factors reordered to follow the real rainfall** (owner's decision). Still invented and set by hand; weights and thresholds unchanged. Bandar Baharu's demonstration index moves from Low to Moderate | §6.3 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
