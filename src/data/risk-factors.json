@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "datasetId": "risk-factors",
+    "title": "Normalised risk factors, 0 to 100 (demonstration)",
+    "source": "Synthetic data generated for the capstone MVP",
+    "period": {
+      "start": "2026-11",
+      "end": "2026-11"
+    },
+    "simulated": true,
+    "licence": null,
+    "notes": "Not DOA or MET Malaysia data. For demonstration only. The factors are invented for the demonstration. They are not calculated from the climate, disease or farm datasets, and the resulting class says nothing about real disease risk in a district. farmVulnerability for KDH-PADANGTERAP is null on purpose, so that the area is shown as Unassessed."
+  },
+  "records": [
+    { "locationId": "KTN-KOTABHARU", "assessmentPeriod": "2026-11", "rainfall": 92, "humidity": 82, "temperature": 60, "diseaseHistory": 28, "farmVulnerability": 45 },
+    { "locationId": "SGR-PETALING", "assessmentPeriod": "2026-11", "rainfall": 84, "humidity": 80, "temperature": 66, "diseaseHistory": 76, "farmVulnerability": 78 },
+    { "locationId": "KDH-YAN", "assessmentPeriod": "2026-11", "rainfall": 40, "humidity": 48, "temperature": 62, "diseaseHistory": 18, "farmVulnerability": 30 },
+    { "locationId": "JHR-SEGAMAT", "assessmentPeriod": "2026-11", "rainfall": 58, "humidity": 64, "temperature": 64, "diseaseHistory": 42, "farmVulnerability": 48 },
+    { "locationId": "PHG-BENTONG", "assessmentPeriod": "2026-11", "rainfall": 66, "humidity": 72, "temperature": 58, "diseaseHistory": 46, "farmVulnerability": 40 },
+    { "locationId": "SGR-HULUSELANGOR", "assessmentPeriod": "2026-11", "rainfall": 70, "humidity": 74, "temperature": 60, "diseaseHistory": 38, "farmVulnerability": 52 },
+    { "locationId": "KDH-PADANGTERAP", "assessmentPeriod": "2026-11", "rainfall": 34, "humidity": 45, "temperature": 60, "diseaseHistory": 22, "farmVulnerability": null },
+    { "locationId": "PRK-HULUPERAK", "assessmentPeriod": "2026-11", "rainfall": 44, "humidity": 55, "temperature": 52, "diseaseHistory": 12, "farmVulnerability": 25 },
+    { "locationId": "PHG-PEKAN", "assessmentPeriod": "2026-11", "rainfall": 88, "humidity": 84, "temperature": 60, "diseaseHistory": 44, "farmVulnerability": 64 },
+    { "locationId": "KDH-BANDARBAHARU", "assessmentPeriod": "2026-11", "rainfall": 40, "humidity": 52, "temperature": 62, "diseaseHistory": 20, "farmVulnerability": 32 }
+  ]
+}

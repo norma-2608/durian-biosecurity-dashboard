@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "datasetId": "disease",
+    "title": "Phytophthora observations (demonstration)",
+    "source": "Synthetic data generated for the capstone MVP",
+    "period": {
+      "start": "2025-12",
+      "end": "2026-11"
+    },
+    "simulated": true,
+    "licence": null,
+    "notes": "Not DOA or MET Malaysia data. For demonstration only. Incidence and severity are invented and say nothing about disease in the real districts. Severity labels are illustrative, not a published scale. One observation is null on purpose, to show a missing value. The PRK-HULUPERAK row for 2026-06-15 has an impossible incidence of 112 on purpose, to show that validation rejects bad rows."
+  },
+  "records": [
+    { "locationId": "KTN-KOTABHARU", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 5.5, "severity": "moderate" },
+    { "locationId": "KTN-KOTABHARU", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 3.5, "severity": "low" },
+    { "locationId": "KTN-KOTABHARU", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 4.5, "severity": "low" },
+    { "locationId": "SGR-PETALING", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 13.5, "severity": "high" },
+    { "locationId": "SGR-PETALING", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 15, "severity": "high" },
+    { "locationId": "SGR-PETALING", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 17.5, "severity": "high" },
+    { "locationId": "KDH-YAN", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 2, "severity": "low" },
+    { "locationId": "KDH-YAN", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 2.5, "severity": "low" },
+    { "locationId": "KDH-YAN", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 3, "severity": "low" },
+    { "locationId": "JHR-SEGAMAT", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 6.5, "severity": "moderate" },
+    { "locationId": "JHR-SEGAMAT", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": null, "severity": null },
+    { "locationId": "JHR-SEGAMAT", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 8, "severity": "moderate" },
+    { "locationId": "PHG-BENTONG", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 7, "severity": "moderate" },
+    { "locationId": "PHG-BENTONG", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 7.5, "severity": "moderate" },
+    { "locationId": "PHG-BENTONG", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 9, "severity": "moderate" },
+    { "locationId": "SGR-HULUSELANGOR", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 6, "severity": "moderate" },
+    { "locationId": "SGR-HULUSELANGOR", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 6.5, "severity": "moderate" },
+    { "locationId": "SGR-HULUSELANGOR", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 7, "severity": "moderate" },
+    { "locationId": "KDH-PADANGTERAP", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 3, "severity": "low" },
+    { "locationId": "KDH-PADANGTERAP", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 3.5, "severity": "low" },
+    { "locationId": "KDH-PADANGTERAP", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 4, "severity": "low" },
+    { "locationId": "PRK-HULUPERAK", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 1.5, "severity": "low" },
+    { "locationId": "PRK-HULUPERAK", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 112, "severity": "low" },
+    { "locationId": "PRK-HULUPERAK", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 2, "severity": "low" },
+    { "locationId": "PHG-PEKAN", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 9, "severity": "moderate" },
+    { "locationId": "PHG-PEKAN", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 6.5, "severity": "moderate" },
+    { "locationId": "PHG-PEKAN", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 8.5, "severity": "moderate" },
+    { "locationId": "KDH-BANDARBAHARU", "observationDate": "2026-01-15", "disease": "Phytophthora spp.", "incidencePct": 2.5, "severity": "low" },
+    { "locationId": "KDH-BANDARBAHARU", "observationDate": "2026-06-15", "disease": "Phytophthora spp.", "incidencePct": 3, "severity": "low" },
+    { "locationId": "KDH-BANDARBAHARU", "observationDate": "2026-11-15", "disease": "Phytophthora spp.", "incidencePct": 3.5, "severity": "low" }
+  ]
+}

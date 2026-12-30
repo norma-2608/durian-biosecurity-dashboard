@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "datasetId": "farms",
+    "title": "District farm conditions (demonstration)",
+    "source": "Synthetic data generated for the capstone MVP",
+    "period": {
+      "start": "2026-11",
+      "end": "2026-11"
+    },
+    "simulated": true,
+    "licence": null,
+    "notes": "Not DOA or MET Malaysia data. For demonstration only. District-level aggregates only: no farm, grower or farm location is identified. The vulnerability of KDH-PADANGTERAP is null on purpose, to show an incomplete area."
+  },
+  "records": [
+    { "locationId": "KTN-KOTABHARU", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "SGR-PETALING", "assessmentDate": "2026-11-15", "drainage": "poor", "vulnerability": "high" },
+    { "locationId": "KDH-YAN", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "JHR-SEGAMAT", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "PHG-BENTONG", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "SGR-HULUSELANGOR", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": "moderate" },
+    { "locationId": "KDH-PADANGTERAP", "assessmentDate": "2026-11-15", "drainage": "moderate", "vulnerability": null },
+    { "locationId": "PRK-HULUPERAK", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" },
+    { "locationId": "PHG-PEKAN", "assessmentDate": "2026-11-15", "drainage": "poor", "vulnerability": "moderate" },
+    { "locationId": "KDH-BANDARBAHARU", "assessmentDate": "2026-11-15", "drainage": "good", "vulnerability": "low" }
+  ]
+}

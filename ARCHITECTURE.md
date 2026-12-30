@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.7, ten pilot districts (§5.2); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.8, real climate data (§5.1); ten pilot districts (§5.2); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -167,7 +167,7 @@ Dashboard (client) → every panel
 | File | Contents | Real or simulated (MVP) |
 | --- | --- | --- |
 | `locations.json` | Pilot area ID, district, state, display name, reference latitude and longitude, coordinate source | Real public geography, verified in T4 |
-| `climate.json` | Monthly rainfall (mm), relative humidity (%), mean temperature (°C) per area | Simulated unless MET Malaysia or public data is obtained |
+| `climate.json` | Monthly rainfall (mm), relative humidity (%), mean temperature (°C) per area | Real public data: ERA5 model estimates via Open-Meteo, about 25 km grid. Not MET Malaysia station readings |
 | `disease.json` | *Phytophthora* observations: date, incidence, severity per area | Simulated |
 | `farms.json` | Aggregated district-level drainage and vulnerability indicators | Simulated |
 | `risk-factors.json` | Normalised 0–100 risk factors per area and assessment period | Simulated (see §6.3) |
@@ -179,12 +179,12 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
 {
   "meta": {
     "datasetId": "climate",
-    "title": "Monthly climate observations (demonstration)",
-    "source": "Synthetic data generated for the capstone MVP",
+    "title": "Monthly climate estimates",
+    "source": "ERA5 reanalysis (...), via Open-Meteo.com, downloaded 30 Dec 2026",
     "period": { "start": "2025-12", "end": "2026-11" },
-    "simulated": true,
-    "licence": null,
-    "notes": "Not MET Malaysia data. For demonstration only."
+    "simulated": false,
+    "licence": "Open-Meteo: CC BY 4.0 (...)",
+    "notes": "Model estimates (...), not MET Malaysia data. (...)"
   },
   "records": [ ... ]
 }
@@ -213,6 +213,7 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
   - *Row-level, reported in the UI:* a record with a wrong type, an out-of-range value, an empty string or a badly formatted date. The row is rejected and listed in the validation report; the rest of the dataset is used.
 - **Missing values are `null`.** The validator never converts `null`, `""` or `undefined` to `0`. `null` is accepted for measurement fields; `""` and `undefined` are rejected as invalid rows, because the JSON should say `null` when a value is missing. Charts render gaps, and the engine returns Unassessed.
 - **Time span and assessment period.** Climate data is monthly, December 2025 to November 2026, so both monsoon seasons are visible in the charts. The assessment period is **November 2026**, stated in the summary cards.
+- **Deliberate faults only in simulated data.** The bad row that demonstrates validation sits in `disease.json`. Real data is never altered, so the climate charts show a gap only where the source has one (none at present).
 - **At least one area is deliberately incomplete** so that the Unassessed path is always visible in the demo (playbook T4).
 - **No identifiable farm or grower data** in the repository or the deployment. Farm conditions are aggregated to district level.
 
@@ -416,7 +417,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | Security | Secrets only in Vercel and an untracked `.env.local`; the only server route is the Neon SDK handler; no form data of ours reaches a server; personal data limited to invited users' email and name; no grower data; production source maps off; `.gitignore` before the first commit |
 | Access | Every page behind sign-in from T13 (§4.6); invite-only; previews use a separate Neon branch |
 | Performance | Static pre-render; Leaflet and Recharts loaded on the client only; datasets are small |
-| Licensing | OSM attribution visible on the map; GeoJSON used only with a recorded licence |
+| Licensing | OSM attribution visible on the map; a visible link to Open-Meteo.com wherever its climate data is shown (T9, T10); GeoJSON used only with a recorded licence |
 
 ## 10. Testing strategy
 
@@ -519,6 +520,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 4 Dec 2026 | **Tickets renumbered.** T13 is sign-in; the Data Map moves to T14, verifying its entries to T15, the scenario control to T16. Earlier log entries keep their original numbers | §16; playbook §5 |
 | 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
 | 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
+| 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -580,7 +582,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `types/index.ts` | T2 (risk types) | T4 (dataset types), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
-| `data-validation.ts` | T4 | T14 (`sources.json`) | ☐ |
+| `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | | ☐ |
 | `format.ts` | T5 | | ☐ |
 | `auth.ts` | T13 | | ☐ |
@@ -590,7 +592,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | | ☐ |
+| `locations.json`, `climate.json`, `disease.json`, `farms.json`, `risk-factors.json` | T4 | | ☑ |
 | `sources.json` | T14 (entries marked "To verify") | T15 (verified entries) | ☐ |
 
 ### `tests`
@@ -600,7 +602,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
-| `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☐ |
+| `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 
 ### Tickets that build no new file
