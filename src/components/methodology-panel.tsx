@@ -164,7 +164,7 @@ function DatasetEntry({
         <p className="mt-2">
           <a
             href="https://open-meteo.com/"
-            className={`underline underline-offset-2 ${FOCUS}`}
+            className={`inline-block py-1 underline underline-offset-2 ${FOCUS}`}
           >
             Weather data by Open-Meteo.com
           </a>
@@ -212,7 +212,7 @@ export function MethodologyPanel({
   return (
     <section
       aria-labelledby="methodology-heading"
-      className="min-w-0 rounded-lg border border-stone-200 bg-white p-6"
+      className="min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6"
     >
       <h2 id="methodology-heading" className="font-semibold text-forest-800">
         Methodology and sources

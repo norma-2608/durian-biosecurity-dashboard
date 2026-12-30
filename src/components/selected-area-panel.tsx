@@ -52,7 +52,7 @@ export function SelectedAreaPanel({
       id={SELECTED_AREA_ID}
       tabIndex={-1}
       aria-labelledby="selected-area-heading"
-      className="min-w-0 scroll-mt-4 rounded-lg border border-stone-200 bg-white p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+      className="min-w-0 scroll-mt-4 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
     >
       <h2 id="selected-area-heading" className="font-semibold text-forest-800">
         Selected area

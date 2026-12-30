@@ -265,7 +265,9 @@ export function RiskMap({ areas, selectedId, onSelect }: RiskMapProps) {
         bounds={bounds}
         // Room for the northernmost tooltip and, at the bottom, the map credit.
         boundsOptions={{ paddingTopLeft: [24, 60], paddingBottomRight: [24, 28] }}
-        className="isolate mt-2 [&_.leaflet-control-zoom]:mb-7! h-[25rem] rounded-md border border-stone-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:h-[34rem]"
+        // Never as tall as the screen: a finger on the map moves the map, so a
+        // phone on its side needs some page left to scroll by.
+        className="isolate mt-2 h-[25rem] max-h-[75svh] rounded-md border border-stone-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:h-[34rem] [&_.leaflet-control-zoom]:mb-7! [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-forest-800"
         // Half steps let a phone start closer in, so fewer markers overlap.
         zoomSnap={0.5}
         // The page must still scroll when the pointer is over the map.
