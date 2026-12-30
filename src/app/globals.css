@@ -1,13 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* Agricultural green accents (brief §9). Risk colours are added in T5. */
+  /* Agricultural green accents (brief §9). */
   --color-forest-50: #f0f7f1;
   --color-forest-100: #dcebde;
   --color-forest-600: #2f6b3f;
   --color-forest-700: #245632;
   --color-forest-800: #1b4327;
   --color-forest-900: #14321d;
+
+  /*
+   * Risk colours (brief §9). Use them only through <RiskBadge>, which always
+   * adds the text label. Each pair has a contrast of at least 4.5:1.
+   */
+  --color-risk-low: #1f7a3d;
+  --color-on-risk-low: #ffffff;
+  --color-risk-moderate: #f5b82e;
+  --color-on-risk-moderate: #1c1917;
+  --color-risk-high: #b42318;
+  --color-on-risk-high: #ffffff;
+  --color-risk-unassessed: #57534e;
+  --color-on-risk-unassessed: #ffffff;
 
   /* System font stack: readable, nothing downloaded at build time. */
   --font-sans:
