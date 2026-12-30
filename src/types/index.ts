@@ -75,6 +75,27 @@ export type ClimateClassConfig = {
   status: string;
 };
 
+// ---- Dashboard data (T5) ----
+
+/** One pilot area with its results. Every panel reads the same list. */
+export type AreaAssessment = {
+  location: LocationRecord;
+  risk: RiskAssessment;
+  /** Shown beside the risk index, never part of it. */
+  climateClass: ClimateClass;
+};
+
+export type DashboardData = {
+  /** One entry per location, in the order of `locations.json`. */
+  areas: AreaAssessment[];
+  disease: string;
+  /** `YYYY-MM` */
+  assessmentPeriod: string;
+  climate: ClimateRecord[];
+  metadata: DatasetMeta[];
+  report: ValidationReport;
+};
+
 // ---- Datasets (T4) ----
 
 export type DatasetId =

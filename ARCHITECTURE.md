@@ -67,7 +67,7 @@ The dashboard is a single route (`/`) made of two layers.
 
 1. Imports the JSON datasets from `src/data/`.
 2. Runs them through `data-validation.ts`, which checks types, ranges, location IDs and metadata. Invalid rows are rejected and listed in a validation report. They are not repaired or guessed.
-3. Runs `risk-engine.ts` over each pilot area to produce one `AreaAssessment` per location. A pilot area with no valid `risk-factors` record is Unassessed (reason `missing`), never skipped.
+3. Runs `risk-engine.ts` over each pilot area to produce one `AreaAssessment` per location. A pilot area with no valid `risk-factors` record for the assessment period is Unassessed (reason `missing`), never skipped. Two valid records for the same area and period stop the build: the app never picks one silently. A rejected row does not count; it appears in the validation report. The build also stops if no area has factors for the assessment period.
 
 `page.tsx` then renders, in order: `<SiteHeader active="dashboard">`, `<DemoDataBanner>` (only when any dataset has `simulated: true`), and the client `<Dashboard>`, passing the assessed areas, climate series, dataset metadata and validation report as serialisable props.
 
@@ -207,7 +207,7 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
   | `PHG-PEKAN` | Pekan | Pahang |
   | `KDH-BANDARBAHARU` | Bandar Baharu | Kedah |
 
-  Eleven main durian districts are added in T4b (owner's selection, scope-change-003):
+  Eleven selected durian-growing districts are added in T4b (owner's selection, scope-change-003):
 
   | ID | Display name | State |
   | --- | --- | --- |
@@ -393,6 +393,8 @@ durian-biosecurity-dashboard/
 │   ├── risk-engine.test.ts      # Boundaries, missing, invalid
 │   ├── climate-class.test.ts    # Cut-offs, null, reference split (T4b)
 │   ├── data-validation.test.ts  # Bad rows rejected, nulls preserved
+│   ├── load-data.test.ts        # One assessment per area, nothing skipped (T5)
+│   ├── format.test.ts           # 1 d.p. scores, month names (T5)
 │   └── auth-paths.test.ts       # Only public paths skip sign-in (T13)
 └── docs/
     └── methodology.md
@@ -462,6 +464,8 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score; exact-threshold mixes that compute just below still classify correctly (in `FACTOR_KEYS` order, 0, 81, 4, 64, 37 → Moderate; 49, 99, 74, 99, 29 → High) |
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
 | `climate-class` | Vitest | 174.9 → Low; 175 → Moderate; 323.9 → Moderate; 324 → High; `null` → Unassessed; the ten reference districts split five High, five Moderate |
+| `load-data` | Vitest | One assessment per area, in order; no factor record → Unassessed; two records for one area → build fails; unknown location → build fails |
+| `format` | Vitest | Scores to 1 d.p.; month and period names |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
 | Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 21 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
 
@@ -557,7 +561,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
 | 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
 | 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
-| 30 Dec 2026 | **Eleven main durian districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
+| 30 Dec 2026 | **Eleven selected durian-growing districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
 | 30 Dec 2026 | **Simulated rainfall factors reordered to follow the real rainfall** (owner's decision). Still invented and set by hand; weights and thresholds unchanged. Bandar Baharu's demonstration index moves from Low to Moderate | §6.3 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
@@ -585,9 +589,9 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
 | `layout.tsx` | T1 | | ☐ |
-| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`) | ☐ |
+| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`) | ☑ |
 | `not-found.tsx`, `error.tsx` | T1 | | ☐ |
-| `globals.css` | T1 | T5 (risk colour tokens) | ☐ |
+| `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
 | `sign-in/page.tsx` | T13 | | ☐ |
 | `api/auth/[...path]/route.ts` | T13 | | ☐ |
@@ -599,11 +603,11 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `site-header.tsx` | T1 (one tab) | T13 (user + Sign out), T14 (Data Map tab) | ☐ |
 | `user-menu.tsx` | T13 | | ☐ |
-| `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☐ |
-| `dashboard.tsx` | T5 | each panel ticket adds its panel | ☐ |
-| `location-filter.tsx` | T5 | | ☐ |
-| `summary-cards.tsx` | T5 | | ☐ |
-| `risk-badge.tsx` | T5 | | ☐ |
+| `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☑ |
+| `dashboard.tsx` | T5 | each panel ticket adds its panel | ☑ |
+| `location-filter.tsx` | T5 | | ☑ |
+| `summary-cards.tsx` | T5 | | ☑ |
+| `risk-badge.tsx` | T5 | | ☑ |
 | `risk-register.tsx` | T6 | | ☐ |
 | `risk-map.tsx` | T7 | | ☐ |
 | `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☐ |
@@ -617,13 +621,13 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `types/index.ts` | T2 (risk types) | T4 (dataset types), T4b (climate class types), T14 (source types) | ☑ |
+| `types/index.ts` | T2 (risk types) | T4 (dataset types), T4b (climate class types), T5 (`AreaAssessment`), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | T4b (climate class cut-offs) | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
 | `climate-class.ts` | T4b | | ☑ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
-| `load-data.ts` | T5 | | ☐ |
-| `format.ts` | T5 | | ☐ |
+| `load-data.ts` | T5 | | ☑ |
+| `format.ts` | T5 | | ☑ |
 | `auth.ts` | T13 | | ☐ |
 | `auth-paths.ts` | T13 | | ☐ |
 
@@ -642,6 +646,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
 | `climate-class.test.ts` | T4b | | ☑ |
+| `load-data.test.ts`, `format.test.ts` | T5 | | ☑ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 

@@ -84,7 +84,7 @@ describe("the real rainfall for November 2026", () => {
     });
   });
 
-  it("gives ten High, one Moderate and no Low for the durian districts", () => {
+  it("gives ten High, one Moderate and no Low for the durian-growing districts", () => {
     const durian = classes.slice(10);
     expect(durian).toHaveLength(11);
     expect(durian.filter(([, c]) => c !== "High")).toEqual([
