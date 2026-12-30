@@ -58,7 +58,73 @@ describe("loadDashboardData", () => {
   });
 });
 
+describe("loadDashboardData: disease and farm records", () => {
+  const data = loadDashboardData();
+  const DATES = ["2026-01-15", "2026-06-15", "2026-11-15"];
+
+  it("gives every district the same dates, in order, and its own rows", () => {
+    for (const { location, records } of data.areas) {
+      expect(records.observations.map((o) => o.observationDate)).toEqual(DATES);
+      for (const { observationDate, record } of records.observations) {
+        if (record) {
+          expect(record).toMatchObject({
+            locationId: location.id,
+            observationDate,
+          });
+        }
+      }
+      expect(records.farm).toEqual(
+        farms.records.find((r) => r.locationId === location.id),
+      );
+    }
+  });
+
+  it("shows a rejected row as no record, and only that one", () => {
+    const empty = data.areas.flatMap(({ location, records }) =>
+      records.observations
+        .filter(({ record }) => record === null)
+        .map(({ observationDate }) => [location.id, observationDate]),
+    );
+    expect(empty).toEqual([["PRK-HULUPERAK", "2026-06-15"]]);
+  });
+
+  it("keeps missing values as null", () => {
+    expect(
+      area(data, "JHR-SEGAMAT")?.records.observations[1].record,
+    ).toMatchObject({ incidencePct: null, severity: null });
+    expect(area(data, "KDH-PADANGTERAP")?.records.farm).toMatchObject({
+      drainage: "moderate",
+      vulnerability: null,
+    });
+  });
+
+  it("never lets the records change the index or the climate class", () => {
+    const files = raw();
+    files.disease.records = files.disease.records.slice(0, 1);
+    files.farms.records = [];
+    const results = ({ areas }: typeof data) =>
+      areas.map(({ risk, climateClass }) => ({ risk, climateClass }));
+    expect(results(buildDashboardData(files))).toEqual(results(data));
+  });
+});
+
 describe("buildDashboardData: missing records", () => {
+  it("puts dates in order and keeps a district without any rows", () => {
+    const files = raw();
+    files.disease.records = files.disease.records
+      .filter((r) => r.locationId !== "SGR-PETALING")
+      .reverse();
+    files.farms.records = files.farms.records.filter(
+      (r) => r.locationId !== "SGR-PETALING",
+    );
+    expect(area(buildDashboardData(files), "SGR-PETALING")?.records).toEqual({
+      observations: ["2026-01-15", "2026-06-15", "2026-11-15"].map(
+        (observationDate) => ({ observationDate, record: null }),
+      ),
+      farm: null,
+    });
+  });
+
   it("shows an area without factors as Unassessed instead of leaving it out", () => {
     const files = raw();
     files.riskFactors.records = files.riskFactors.records.filter(
@@ -106,11 +172,32 @@ describe("buildDashboardData: problems that must fail the build", () => {
     );
   });
 
-  it("throws for two climate rows for the assessment month", () => {
+  it.each(["2026-11", "2026-04"])(
+    "throws for two climate rows for one district in %s",
+    (month) => {
+      const files = raw();
+      const row = files.climate.records.find((r) => r.month === month)!;
+      files.climate.records.push({ ...row });
+      expect(() => buildDashboardData(files)).toThrow(
+        `2 climate records for KTN-KOTABHARU in ${month}`,
+      );
+    },
+  );
+
+  it("throws for two disease rows for one district and date", () => {
     const files = raw();
-    const row = files.climate.records.find((r) => r.month === "2026-11")!;
-    files.climate.records.push({ ...row });
-    expect(() => buildDashboardData(files)).toThrow(/2 climate records for/);
+    files.disease.records.push({ ...files.disease.records[0] });
+    expect(() => buildDashboardData(files)).toThrow(
+      "2 disease records for KTN-KOTABHARU on 2026-01-15",
+    );
+  });
+
+  it("throws for two farm rows for one district", () => {
+    const files = raw();
+    files.farms.records.push({ ...files.farms.records[0] });
+    expect(() => buildDashboardData(files)).toThrow(
+      "2 farm records for KTN-KOTABHARU",
+    );
   });
 
   it("throws when no factors match the assessment period", () => {

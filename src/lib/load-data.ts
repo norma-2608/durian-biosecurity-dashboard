@@ -54,6 +54,20 @@ export function buildDashboardData(raw: RawDatasets): DashboardData {
     throw new Error(`Expected one disease group, found ${diseases.size}`);
   }
 
+  // Checked for every month, because the charts show them all.
+  const climateKeys = data.climate.records.map(
+    (r) => `${r.locationId} in ${r.month}`,
+  );
+  for (const key of new Set(climateKeys)) {
+    findOnly(climateKeys, (k) => k === key, `climate records for ${key}`);
+  }
+
+  // Every district shows the same dates, so a rejected row leaves a visible
+  // "no valid record" instead of disappearing.
+  const observationDates = [
+    ...new Set(data.disease.records.map((r) => r.observationDate)),
+  ].sort();
+
   const areas = data.locations.records.map((location) => {
     const factors = findOnly(
       data.riskFactors.records,
@@ -61,16 +75,32 @@ export function buildDashboardData(raw: RawDatasets): DashboardData {
         r.locationId === location.id && r.assessmentPeriod === assessmentPeriod,
       `risk-factors records for ${location.id} in ${assessmentPeriod}`,
     );
-    const weather = findOnly(
-      data.climate.records,
+    const weather = data.climate.records.find(
       (r) => r.locationId === location.id && r.month === assessmentPeriod,
-      `climate records for ${location.id} in ${assessmentPeriod}`,
     );
+    const observations = observationDates.map((observationDate) => ({
+      observationDate,
+      record:
+        findOnly(
+          data.disease.records,
+          (r) =>
+            r.locationId === location.id &&
+            r.observationDate === observationDate,
+          `disease records for ${location.id} on ${observationDate}`,
+        ) ?? null,
+    }));
+    const farm =
+      findOnly(
+        data.farms.records,
+        (r) => r.locationId === location.id,
+        `farm records for ${location.id}`,
+      ) ?? null;
     return {
       location,
       // No factors at all gives Unassessed; the area is never left out.
       risk: assessRisk(factors ?? NO_FACTORS),
       climateClass: classifyClimate(weather?.rainfallMm ?? null),
+      records: { observations, farm },
     };
   });
 

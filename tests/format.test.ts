@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMonth, formatScore, formatWeight } from "@/lib/format";
+import { formatDate, formatMonth, formatScore, formatWeight } from "@/lib/format";
 
 describe("formatScore", () => {
   it.each([
@@ -34,5 +34,15 @@ describe("formatMonth", () => {
     ["2025-12", "December 2025"],
   ])("%s → %s", (month, expected) => {
     expect(formatMonth(month)).toBe(expected);
+  });
+});
+
+describe("formatDate", () => {
+  it.each([
+    ["2026-06-15", "15 June 2026"],
+    ["2026-01-05", "5 January 2026"],
+    ["2025-12-31", "31 December 2025"],
+  ])("%s → %s", (date, expected) => {
+    expect(formatDate(date)).toBe(expected);
   });
 });

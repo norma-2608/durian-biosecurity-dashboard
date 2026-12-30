@@ -35,3 +35,8 @@ export function formatMonth(month: string): string {
   const [year, number] = month.split("-");
   return `${MONTHS[Number(number) - 1]} ${year}`;
 }
+
+/** "2026-06-05" → "5 June 2026". */
+export function formatDate(date: string): string {
+  return `${Number(date.slice(8))} ${formatMonth(date.slice(0, 7))}`;
+}
