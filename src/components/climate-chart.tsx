@@ -186,6 +186,8 @@ function MeasureChart({
   const chartProps = {
     data: series,
     margin: CHART_MARGIN,
+    className:
+      "[&_svg]:focus-visible:outline-2 [&_svg]:focus-visible:outline-forest-800",
     "aria-label": `${title} by month, ${districtName}. The table below the charts has the same figures.`,
   };
 

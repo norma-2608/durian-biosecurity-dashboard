@@ -20,6 +20,6 @@ npm run build   # create the production build
 
 ## Current status
 
-T1 to T10 built: data, validation, risk engine, climate class, district filter, summary cards, risk register, risk map, selected-area panel, climate charts, disease and farm records, recommendations, and the methodology panel.
+T1 to T11 built: data, validation, risk engine, climate class, district filter, summary cards, risk register, risk map, selected-area panel, climate charts, disease and farm records, recommendations, the methodology panel, and a polish pass on phone layout, loading states and keyboard use.
 
 The page shows the summary, the risk map, the chosen district's result with the factors behind it and an indicative action, its climate, disease and farm records, the risk register, and the methodology with data sources, data checks and limitations. See `brief.md` for the requirements and `ARCHITECTURE.md` for the design.
