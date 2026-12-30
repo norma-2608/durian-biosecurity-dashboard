@@ -257,7 +257,7 @@ function FiguresTable({
         tabIndex={0}
         className="relative mt-2 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
       >
-        <table className="w-full border-collapse text-left">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
           <caption className="sr-only">
             Monthly climate estimates, {districtName}
           </caption>
