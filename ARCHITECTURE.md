@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.8, real climate data (§5.1); ten pilot districts (§5.2); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.9, 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -192,7 +192,7 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
 
 ### 5.2 Data rules
 
-- **Location IDs** are shared across every dataset. The ten pilot areas are:
+- **Location IDs** are shared across every dataset. The ten original pilot areas, which are also the reference group for the climate class (§6.5), are:
 
   | ID | Display name | State |
   | --- | --- | --- |
@@ -206,6 +206,22 @@ Every file has the same top-level shape, so metadata cannot be forgotten:
   | `PRK-HULUPERAK` | Hulu Perak | Perak |
   | `PHG-PEKAN` | Pekan | Pahang |
   | `KDH-BANDARBAHARU` | Bandar Baharu | Kedah |
+
+  Eleven main durian districts are added in T4b (owner's selection, scope-change-003):
+
+  | ID | Display name | State |
+  | --- | --- | --- |
+  | `SGR-HULULANGAT` | Hulu Langat (Semenyih) | Selangor |
+  | `SGR-KUALASELANGOR` | Kuala Selangor (Bestari Jaya) | Selangor |
+  | `PHG-RAUB` | Raub | Pahang |
+  | `JHR-MUAR` | Muar | Johor |
+  | `JHR-TANGKAK` | Tangkak | Johor |
+  | `JHR-BATUPAHAT` | Batu Pahat | Johor |
+  | `JHR-KOTATINGGI` | Kota Tinggi | Johor |
+  | `PNG-BARATDAYA` | Barat Daya (Balik Pulau) | Pulau Pinang |
+  | `KTN-GUAMUSANG` | Gua Musang | Kelantan |
+  | `PRK-LARUTMATANGSELAMA` | Larut, Matang and Selama (Batu Kurau) | Perak |
+  | `KDH-KUALAMUDA` | Kuala Muda (Gurun) | Kedah |
 
   Inclusion is for demonstration only and does not imply observed disease or priority status (brief §5). Reference coordinates are verified from public sources in T4.
 - **Two kinds of validation failure** (§11):
@@ -291,6 +307,23 @@ The interface always calls the output a **"demonstration risk index"**. It never
 
 Because classification uses the unrounded score, a score such as 69.96 is shown as "70.0" but classified Moderate. The methodology panel explains this in one sentence (T10).
 
+### 6.5 Climate class (T4b)
+
+A label beside the demonstration risk index, never part of it. `climate-class.ts` is a pure function of one number: the district's rainfall in the assessment month.
+
+| Class | Rainfall, November 2026 | Label in the interface |
+| --- | --- | --- |
+| High | 324 mm or more | As wet as the wetter five reference districts |
+| Moderate | 175 mm to below 324 mm | As wet as the drier five reference districts |
+| Low | Below 175 mm | Drier than all ten reference districts |
+| Unassessed | `null` | No rainfall data |
+
+- 324 mm is the midpoint between Pekan (353.8 mm) and Bentong (293.8 mm). 175 mm is Hulu Perak (175.3 mm), the driest of the ten.
+- The cut-offs live in `risk-config.ts`. They are relative to ten districts in one month, not scientific disease thresholds.
+- The interface says "climate class", never "disease risk". Map marker colours stay with the risk index.
+- The climate grid is about 25 km. Hulu Langat shares a grid cell with Petaling, Barat Daya with Bandar Baharu and Kuala Muda with Yan, so each pair has the same class by construction. The interface says so.
+- Result: 15 High, 6 Moderate, no Low. The rule is not changed to produce a Low.
+
 ## 7. Source layout
 
 ```text
@@ -346,6 +379,7 @@ durian-biosecurity-dashboard/
 │   ├── lib/
 │   │   ├── risk-config.ts       # Weights, thresholds, actions
 │   │   ├── risk-engine.ts       # Pure scoring function
+│   │   ├── climate-class.ts     # Rainfall → climate class, beside the index (T4b)
 │   │   ├── data-validation.ts   # Parse + validate datasets
 │   │   ├── load-data.ts         # Import JSON → validate → AreaAssessment[]
 │   │   ├── auth.ts              # Server-only Neon sign-in instance (T13)
@@ -357,6 +391,7 @@ durian-biosecurity-dashboard/
 ├── tests/
 │   ├── risk-config.test.ts      # Weights sum to 1.0, thresholds ordered
 │   ├── risk-engine.test.ts      # Boundaries, missing, invalid
+│   ├── climate-class.test.ts    # Cut-offs, null, reference split (T4b)
 │   ├── data-validation.test.ts  # Bad rows rejected, nulls preserved
 │   └── auth-paths.test.ts       # Only public paths skip sign-in (T13)
 └── docs/
@@ -426,8 +461,9 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `risk-config` | Vitest | Weights sum to 1.0 (within floating-point tolerance); thresholds are ordered; every factor has a weight; every class has an action |
 | `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score; exact-threshold mixes that compute just below still classify correctly (in `FACTOR_KEYS` order, 0, 81, 4, 64, 37 → Moderate; 49, 99, 74, 99, 29 → High) |
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
+| `climate-class` | Vitest | 174.9 → Low; 175 → Moderate; 323.9 → Moderate; 324 → High; `null` → Unassessed; the ten reference districts split five High, five Moderate |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
-| Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 10 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
+| Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 21 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
 
 Component tests are left out of the MVP on purpose. The logic that matters is in pure functions, and the smoke test covers the interface.
 
@@ -521,6 +557,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Threshold tolerance of 1e-9 agreed**, found in the T2 review. Used only when comparing the score with 40 and 70; the score stays unrounded. The constant is defined in `risk-engine.ts` (T3) | §6.2, §10 |
 | 30 Dec 2026 | **Ten pilot districts replace the original five**, across Kelantan, Selangor, Kedah, Johor, Pahang and Perak. Shown at district level only: one marker at a reference town, no village, road or farm named. Raub, Tangkak and Barat Daya are no longer pilot areas | §5.2; brief §5 |
 | 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
+| 30 Dec 2026 | **Eleven main durian districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -582,6 +619,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `types/index.ts` | T2 (risk types) | T4 (dataset types), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
+| `climate-class.ts` | T4b | | ☐ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
 | `load-data.ts` | T5 | | ☐ |
 | `format.ts` | T5 | | ☐ |
@@ -602,6 +640,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `setup.test.ts` (runner check) | T1 | removed in T2 | ☑ |
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
+| `climate-class.test.ts` | T4b | | ☐ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 
