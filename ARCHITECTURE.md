@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.9, 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.10, district records planned (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -94,12 +94,16 @@ page.tsx (server, build time)
            ├─ <SelectedAreaPanel area factorLabels climateMeanings>
            │     ├─ <FactorBreakdown contributions>
            │     └─ <Recommendations classification>
-           ├─ <ClimateCharts series selected>
+           ├─ Climate, disease and farm records          ← one section
+           │     ├─ <ClimateCharts series selected>
+           │     └─ <DistrictRecords records simulated>  (T9b)
            ├─ <RiskRegister areas selected>         → setSelected(id)
            └─ <MethodologyPanel metadata report>
 ```
 
 **Why this keeps the panels consistent (brief §6, acceptance criteria):** every panel reads from the same `areas` array, computed once by the same engine, and the same `selectedLocationId`. No panel holds its own copy of risk data, so the map and the register cannot disagree.
+
+**Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
 
 **Why no state library:** one selection value and a read-only dataset do not need Redux, Zustand or Context. Props from `Dashboard` are enough. If prop-passing becomes awkward, a single React Context is the next step.
 
@@ -368,6 +372,7 @@ durian-biosecurity-dashboard/
 │   │   ├── factor-breakdown.tsx
 │   │   ├── recommendations.tsx
 │   │   ├── climate-chart.tsx    # Recharts
+│   │   ├── district-records.tsx # Disease and farm records for the district (T9b)
 │   │   ├── risk-register.tsx
 │   │   ├── methodology-panel.tsx # Method, sources, limitations, validation report
 │   │   └── risk-badge.tsx       # Colour + text label, used everywhere
@@ -431,7 +436,9 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 │          GIS risk map         │  score · class · factors     │
 │                               │  recommended action          │
 ├───────────────────────────────┴──────────────────────────────┤
-│ Climate trends: rainfall · humidity · temperature (units)    │
+│ Climate, disease and farm records                            │
+│  rainfall · humidity · temperature charts (units)            │
+│  disease observations · farm conditions (simulated, T9b)     │
 ├──────────────────────────────────────────────────────────────┤
 │ Risk register (sortable table, row selects area)             │
 ├──────────────────────────────────────────────────────────────┤
@@ -467,7 +474,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `risk-engine` | Vitest | All factors 0 → score 0, Low; all 100 → 100, High; 39.99 → Low; 40 → Moderate; 69.99 → Moderate; 70 → High; one `null` → Unassessed (missing); −1, 101, `NaN`, `Infinity` → Unassessed (invalid); classification uses the unrounded score; exact-threshold mixes that compute just below still classify correctly (in `FACTOR_KEYS` order, 0, 81, 4, 64, 37 → Moderate; 49, 99, 74, 99, 29 → High) |
 | `data-validation` | Vitest | Unknown location ID is fatal; missing `meta` is fatal; wrong type rejected as a row; `""` rejected; `null` kept as `null` |
 | `climate-class` | Vitest | 174.9 → Low; 175 → Moderate; 323.9 → Moderate; 324 → High; `null` → Unassessed; the ten reference districts split five High, five Moderate |
-| `load-data` | Vitest | One assessment per area, in order; no factor record → Unassessed; two records for one area → build fails; unknown location → build fails |
+| `load-data` | Vitest | One assessment per area, in order; no factor record → Unassessed; two records for one area → build fails; a rejected or absent observation → "no valid record", `null` kept (T9b); unknown location → build fails |
 | `format` | Vitest | Scores to 1 d.p.; weights as percentages; month and period names |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
 | Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 21 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
@@ -566,6 +573,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Real climate data replaces the simulated climate values** (owner's decision). ERA5 via Open-Meteo, downloaded once and stored as monthly JSON: no live API, no key. It does not feed the score (AD-3 unchanged); disease, farm and risk-factor data stay simulated. The deliberate bad row moves to `disease.json` | §5.1, §5.2, §9 |
 | 30 Dec 2026 | **Eleven selected durian-growing districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
 | 30 Dec 2026 | **Simulated rainfall factors reordered to follow the real rainfall** (owner's decision). Still invented and set by hand; weights and thresholds unchanged. Bandar Baharu's demonstration index moves from Low to Moderate | §6.3 |
+| 30 Dec 2026 | **T9b District records added** (owner's decision). Brief §6 step 4 asks for climate, disease and farm information together, but no ticket showed the disease and farm records. They go in the climate row, not beside the score, because they do not feed the index | §4.2, §8, §16 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -616,6 +624,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☑ |
 | `factor-breakdown.tsx` | T8 | | ☑ |
 | `climate-chart.tsx` | T9 | | ☐ |
+| `district-records.tsx` | T9b | | ☐ |
 | `recommendations.tsx` | T10 | | ☐ |
 | `methodology-panel.tsx` | T10 | | ☐ |
 | `data-map.tsx` | T14 | | ☐ |
@@ -624,13 +633,13 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `types/index.ts` | T2 (risk types) | T4 (dataset types), T4b (climate class types), T5 (`AreaAssessment`), T14 (source types) | ☑ |
+| `types/index.ts` | T2 (risk types) | T4 (dataset types), T4b (climate class types), T5 (`AreaAssessment`), T9b (district records), T14 (source types) | ☑ |
 | `risk-config.ts` | T2 | T4b (climate class cut-offs) | ☑ |
 | `risk-engine.ts` | T3 | | ☑ |
 | `climate-class.ts` | T4b | | ☑ |
 | `data-validation.ts` | T4 | T14 (`sources.json`) | ☑ |
-| `load-data.ts` | T5 | | ☑ |
-| `format.ts` | T5 | T8 (weights as percentages) | ☑ |
+| `load-data.ts` | T5 | T9b (district records) | ☑ |
+| `format.ts` | T5 | T8 (weights as percentages), T9b (dates) | ☑ |
 | `auth.ts` | T13 | | ☐ |
 | `auth-paths.ts` | T13 | | ☐ |
 
@@ -649,7 +658,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
 | `climate-class.test.ts` | T4b | | ☑ |
-| `load-data.test.ts`, `format.test.ts` | T5 | T8 (weights) | ☑ |
+| `load-data.test.ts`, `format.test.ts` | T5 | T8 (weights), T9b (district records, dates) | ☑ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 
