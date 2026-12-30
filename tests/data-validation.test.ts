@@ -332,6 +332,7 @@ describe("row-level failures", () => {
     ["disease", "severity", "severe"],
     ["disease", "severity", ""],
     ["disease", "disease", null],
+    ["disease", "disease", "Anthracnose"],
     ["disease", "observationDate", "2026-02-30"],
     ["disease", "observationDate", "15/11/2026"],
     ["disease", "observationDate", null],
@@ -361,6 +362,13 @@ describe("row-level failures", () => {
     expect(
       report.flatMap((entry) => entry.rejected).map(({ index }) => index),
     ).toEqual([0, 2]);
+  });
+
+  it.each([NaN, Infinity])("reports %d as itself, not as null", (value) => {
+    const { rejected } = withRow("climate", { rainfallMm: value });
+    expect(rejected[0].reason).toBe(
+      `rainfallMm must be a number, got ${value}`,
+    );
   });
 
   it("lists every problem in a row", () => {

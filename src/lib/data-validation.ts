@@ -51,7 +51,11 @@ function isDate(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-const show = (value: unknown) => JSON.stringify(value) ?? String(value);
+/** JSON would write NaN and Infinity as null, which is an allowed value. */
+const show = (value: unknown) =>
+  typeof value === "number"
+    ? String(value)
+    : (JSON.stringify(value) ?? String(value));
 
 const text: Check = (value) =>
   isText(value) ? null : `must be non-empty text, got ${show(value)}`;
@@ -126,7 +130,8 @@ const CLIMATE_CHECKS: Checks<ClimateRecord> = {
 const DISEASE_CHECKS: Checks<DiseaseRecord> = {
   locationId: text,
   observationDate: date,
-  disease: text,
+  // The MVP covers one disease group (brief §5).
+  disease: oneOf("Phytophthora spp."),
   incidencePct: percentage,
   severity: orNull(oneOf("low", "moderate", "high")),
 };
