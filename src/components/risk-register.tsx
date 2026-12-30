@@ -122,6 +122,8 @@ export function RiskRegister({
 
   const sortableHeader = (key: SortKey, label: string, className = "") => {
     const active = sort.key === key;
+    // Keeps a focused heading clear of the pinned District column.
+    const clearance = key === "district" ? "" : "scroll-ml-36";
     const arrow = sort.direction === "ascending" ? "▲" : "▼";
     return (
       <th
@@ -132,7 +134,7 @@ export function RiskRegister({
         <button
           type="button"
           onClick={() => sortBy(key)}
-          className="cursor-pointer rounded-sm text-left font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+          className={`cursor-pointer rounded-sm text-left font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 ${clearance}`}
         >
           {label} <span aria-hidden="true">{active ? arrow : "↕"}</span>
         </button>
@@ -173,7 +175,7 @@ export function RiskRegister({
         role="region"
         aria-label="Risk register table"
         tabIndex={0}
-        className="relative mt-4 scroll-pl-36 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+        className="relative mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
       >
         <table className="w-full min-w-[72rem] border-collapse text-left text-sm">
           <caption className="sr-only">
@@ -206,7 +208,11 @@ export function RiskRegister({
             {sortAreas(areas, sort.key, sort.direction).map((area) => {
               const { location, risk, climateClass } = area;
               const selected = location.id === selectedId;
-              const background = selected
+              const rowColour = selected
+                ? "bg-forest-100"
+                : "bg-white hover:bg-forest-50";
+              // The pinned cell needs its own solid colour to cover the others.
+              const pinnedColour = selected
                 ? "bg-forest-100"
                 : "bg-white group-hover:bg-forest-50";
               return (
@@ -216,12 +222,12 @@ export function RiskRegister({
                 <tr
                   key={location.id}
                   onClick={() => onSelect(location.id)}
-                  className={`group cursor-pointer border-b border-stone-200 align-top ${background}`}
+                  className={`group cursor-pointer border-b border-stone-200 align-top ${rowColour}`}
                 >
                   {/* The bar is a shadow: a border scrolls away from a pinned cell. */}
                   <th
                     scope="row"
-                    className={`sticky left-0 z-10 px-3 py-2 font-normal ${background} ${
+                    className={`sticky left-0 z-10 px-3 py-2 font-normal ${pinnedColour} ${
                       selected
                         ? "shadow-[inset_4px_0_0_var(--color-forest-800)]"
                         : ""
