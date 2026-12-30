@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.11, recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.12, polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
@@ -122,6 +122,7 @@ Leaflet needs `window`, so `risk-map.tsx` is loaded with `next/dynamic(..., { ss
 - **Not in the MVP:** district boundary polygons. They are on the roadmap (§14) and would be added only from a source whose licence is verified and recorded.
 - Each marker is coloured by classification **and** carries a text label (and an accessible name), so colour is never the only signal. The visible label is a letter (H, M, L or U), explained by a key above the map, because 21 full labels would overlap.
 - Where markers overlap, High is drawn on top, then Unassessed, Moderate and Low. The selected marker goes above them all. Tooltips are hidden on phones, where the selected-area panel just below the map shows the same result.
+- The map is never taller than 75% of the screen, because a finger on the map moves the map, not the page. Its loading message reserves roughly the panel's height, so the page hardly moves when the map appears (T11).
 - A failed map stays inside its own panel: an error boundary in `dashboard.tsx` catches a map that cannot load, and a message appears if only the background tiles fail.
 
 ### 4.4 Second page: Data Map (`/data-map`)
@@ -452,8 +453,8 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 ```
 
 - **Risk colours** are defined once as Tailwind theme tokens and used only through `<RiskBadge>` and the map markers, which share its colours: green for Low, amber for Moderate, red for High, grey for Unassessed, always with a text label.
-- **Accessibility:** the register is a real `<table>`, and rows are selectable with the keyboard. The filter is a native `<select>`. Map markers have accessible names, and the filter and register give a full non-map path through the dashboard. Focus order follows the visual order.
-- **Narrow screens:** the selected-area panel sits below the map, far from the district menu, so a link under the menu leads to the result once a district is chosen (T8).
+- **Accessibility:** the register is a real `<table>`, and rows are selectable with the keyboard. The filter is a native `<select>`. Map markers have accessible names, and the filter and register give a full non-map path through the dashboard. Focus order follows the visual order. A "Skip the map" link, shown on keyboard focus, passes over the 21 markers (T11).
+- **Narrow screens:** the selected-area panel sits below the map, far from the district menu, so a link under the menu leads to the result once a district is chosen (T8). The chosen row of the register has the same link at every width, because the result is far above the table. From 360px wide, the register shows the district, index and class together; the other columns scroll sideways (T11).
 - **Empty and error states:** no selection shows a prompt to choose an area. A failed map shows a message, and the rest of the page keeps working. Rejected data rows are listed in the validation report.
 - **No official branding** (DOA or MET logos, crests) without permission.
 
