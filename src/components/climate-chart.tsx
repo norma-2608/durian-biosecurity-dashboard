@@ -59,7 +59,9 @@ const MEASURES: Measure[] = [
 const SERIES_COLOUR = "#1d5f9e";
 const GRID_COLOUR = "#e7e5e4";
 const AXIS_COLOUR = "#57534e";
-const CHART_MARGIN = { top: 8, right: 8, bottom: 0, left: 0 };
+// In rem, so the labels grow when the reader enlarges the text.
+const AXIS_TEXT = { fontSize: "0.75rem", fill: AXIS_COLOUR };
+const CHART_MARGIN = { top: 8, right: 14, bottom: 0, left: 4 };
 
 /** One month on the charts. A missing measurement is `null`, never 0. */
 type MonthPoint = { month: string } & Record<MeasureKey, number | null>;
@@ -112,6 +114,12 @@ function axisTicks(climate: ClimateRecord[], measure: Measure): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
 }
 
+/** "2026-11" → "Nov 2026". */
+function shortMonth(month: string): string {
+  const [name, year] = formatMonth(month).split(" ");
+  return `${name.slice(0, 3)} ${year}`;
+}
+
 /** formatScore is the project's one-decimal rounding: 236.9 → "236.9". */
 function formatValue(value: number | null, unit?: string): string {
   if (value === null) return "Missing";
@@ -139,19 +147,20 @@ function MeasureChart({
     <XAxis
       key="x"
       dataKey="month"
-      tickFormatter={(month: string) => formatMonth(month).slice(0, 3)}
-      tick={{ fontSize: 12, fill: AXIS_COLOUR }}
+      tickFormatter={(month: string) => shortMonth(month).slice(0, 3)}
+      tick={AXIS_TEXT}
       stroke={AXIS_COLOUR}
       tickLine={false}
-      interval="equidistantPreserveStart"
+      // Where labels are skipped, the latest month keeps its own.
+      interval="equidistantPreserveEnd"
     />,
     <YAxis
       key="y"
       domain={[ticks[0], ticks[ticks.length - 1]]}
       ticks={ticks}
       interval={0}
-      width={36}
-      tick={{ fontSize: 12, fill: AXIS_COLOUR }}
+      width="auto"
+      tick={AXIS_TEXT}
       axisLine={false}
       tickLine={false}
     />,
@@ -177,7 +186,7 @@ function MeasureChart({
   const chartProps = {
     data: series,
     margin: CHART_MARGIN,
-    "aria-label": `${title} by month, ${districtName}. Use the arrow keys to read each month.`,
+    "aria-label": `${title} by month, ${districtName}. The table below the charts has the same figures.`,
   };
 
   return (
@@ -185,7 +194,10 @@ function MeasureChart({
       <h3 className="text-sm font-semibold text-stone-800">
         {title} ({unit})
       </h3>
-      <p className="text-sm text-stone-600">{summary}</p>
+      <p className="text-sm text-stone-600">
+        {summary}, {shortMonth(series[0].month)} to{" "}
+        {shortMonth(series[series.length - 1].month)}
+      </p>
       {missing.length === series.length ? (
         <p className="mt-2 text-sm text-stone-800">
           No {title.toLowerCase()} data for this district.
@@ -267,8 +279,13 @@ function FiguresTable({
                 Month
               </th>
               {MEASURES.map(({ key, title, unit }) => (
-                <th key={key} scope="col" className="px-1 py-1.5 text-right last:pr-0 sm:px-2">
-                  {title} ({unit})
+                <th
+                  key={key}
+                  scope="col"
+                  className="px-1 py-1.5 text-right last:pr-0 sm:px-2"
+                >
+                  {/* The soft hyphen lets the longest word break on a phone. */}
+                  {title.replace("Temperature", "Tempera\u00adture")} ({unit})
                 </th>
               ))}
             </tr>
@@ -280,7 +297,10 @@ function FiguresTable({
                   {formatMonth(point.month)}
                 </th>
                 {MEASURES.map(({ key }) => (
-                  <td key={key} className="px-1 py-1.5 text-right tabular-nums last:pr-0 sm:px-2">
+                  <td
+                    key={key}
+                    className="px-1 py-1.5 text-right tabular-nums last:pr-0 sm:px-2"
+                  >
                     {formatValue(point[key])}
                   </td>
                 ))}
@@ -341,14 +361,20 @@ export function ClimateCharts({
           Rainfall in the assessment month sets the separate climate class.
         </p>
         <p>
-          Source: {source}.{" "}
-          <a
-            href="https://open-meteo.com/"
-            className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
-          >
-            Weather data by Open-Meteo.com
-          </a>{" "}
-          (CC BY 4.0), summarised by month.
+          Source: {source}.
+          {/* Never credit a real provider with simulated figures. */}
+          {!simulated && (
+            <>
+              {" "}
+              <a
+                href="https://open-meteo.com/"
+                className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+              >
+                Weather data by Open-Meteo.com
+              </a>{" "}
+              (CC BY 4.0), summarised by month.
+            </>
+          )}
         </p>
       </div>
     </>
