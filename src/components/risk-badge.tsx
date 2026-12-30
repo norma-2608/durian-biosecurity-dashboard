@@ -2,7 +2,8 @@ import type { RiskAssessment, RiskClass } from "@/types";
 
 export type RiskLabel = RiskClass | "Unassessed";
 
-const STYLES: Record<RiskLabel, string> = {
+/** Used by <RiskBadge> and the map markers. Always add a text label. */
+export const RISK_COLOURS: Record<RiskLabel, string> = {
   Low: "bg-risk-low text-on-risk-low",
   Moderate: "bg-risk-moderate text-on-risk-moderate",
   High: "bg-risk-high text-on-risk-high",
@@ -18,7 +19,7 @@ export function riskLabel(risk: RiskAssessment): RiskLabel {
 export function RiskBadge({ label }: { label: RiskLabel }) {
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold ${STYLES[label]}`}
+      className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold ${RISK_COLOURS[label]}`}
     >
       {label}
     </span>
