@@ -2,6 +2,7 @@ import { Dashboard } from "@/components/dashboard";
 import { DemoDataBanner } from "@/components/demo-data-banner";
 import { SiteHeader } from "@/components/site-header";
 import { loadDashboardData } from "@/lib/load-data";
+import { CLIMATE_CLASS_CONFIG } from "@/lib/risk-config";
 
 // Runs at build time. A fatal data problem throws here and fails the build.
 export default function DashboardPage() {
@@ -29,6 +30,7 @@ export default function DashboardPage() {
           areas={areas}
           disease={disease}
           assessmentPeriod={assessmentPeriod}
+          climateMeanings={CLIMATE_CLASS_CONFIG.meanings}
         />
       </main>
     </>
