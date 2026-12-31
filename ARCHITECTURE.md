@@ -1,9 +1,9 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.12, polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.13, methodology and README completed (T12); polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
-**Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, written in T12)
+**Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, data and limitations)
 
 If this file and `brief.md` disagree, `brief.md` wins and this file gets corrected. If a ticket and this file disagree, this file wins: the ticket stops, this file is updated and the decision is logged in §15.
 
@@ -591,23 +591,23 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `.gitignore` | T1 | | ☐ |
-| `brief.md`, `ARCHITECTURE.md`, `CLAUDE.md`, `docs/build-playbook.md` | T1 | kept in step with the project docs | ☐ |
-| `README.md` | T1 | T12 (limitations, deploy) | ☐ |
-| `package.json`, `package-lock.json` | T1 | T7 (Leaflet), T9 (Recharts), T13 (Neon sign-in SDK) | ☐ |
-| `tsconfig.json`, `next.config.ts`, `eslint.config.mjs` | T1 | | ☐ |
-| `vitest.config.ts` | T1 | | ☐ |
-| `vercel.json` | T1 | | ☐ |
+| `.gitignore` | T1 | | ☑ |
+| `brief.md`, `ARCHITECTURE.md`, `CLAUDE.md`, `docs/build-playbook.md` | T1 | kept in step with the project docs | ☑ |
+| `README.md` | T1 | T12 (limitations, deploy) | ☑ |
+| `package.json`, `package-lock.json` | T1 | T7 (Leaflet), T9 (Recharts), T13 (Neon sign-in SDK) | ☑ |
+| `tsconfig.json`, `next.config.ts`, `eslint.config.mjs` | T1 | | ☑ |
+| `vitest.config.ts` | T1 | | ☑ |
+| `vercel.json` | T1 | | ☑ |
 | `.env.example` | T13 | | ☐ |
-| `docs/methodology.md` | T12 | | ☐ |
+| `docs/methodology.md` | T12 | | ☑ |
 
 ### `src/app`
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `layout.tsx` | T1 | | ☐ |
+| `layout.tsx` | T1 | | ☑ |
 | `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (factor names, climate class meanings), T9 (climate series), T9b (disease and farm sources), T10 (all metadata, validation report) | ☑ |
-| `not-found.tsx`, `error.tsx` | T1 | | ☐ |
+| `not-found.tsx`, `error.tsx` | T1 | | ☑ |
 | `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
 | `sign-in/page.tsx` | T13 | | ☐ |
@@ -618,7 +618,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
-| `site-header.tsx` | T1 (one tab) | T13 (user + Sign out), T14 (Data Map tab) | ☐ |
+| `site-header.tsx` | T1 (one tab) | T13 (user + Sign out), T14 (Data Map tab) | ☑ |
 | `user-menu.tsx` | T13 | | ☐ |
 | `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☑ |
 | `dashboard.tsx` | T5 | each panel ticket adds its panel | ☑ |
