@@ -19,7 +19,7 @@ Choose a district from the menu, the map or the risk register. The map, the dist
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org/) 22.13 or later in the 22 series, or 24 or later, with npm.
+You need [Node.js](https://nodejs.org/) 22.13 or later in the 22 series, 24, or 26 or later, with npm.
 
 ```bash
 git clone https://github.com/norma-2608/durian-biosecurity-dashboard.git
@@ -54,6 +54,7 @@ The site runs on [Vercel](https://vercel.com/).
 1. Work on a branch and open a pull request. Vercel builds a preview of it. Previews are private: you need to sign in to Vercel with access to the project.
 2. Run the tests, lint and build, then go through the smoke test in [`docs/build-playbook.md`](docs/build-playbook.md) §9 on the preview.
 3. Merge to `main`. **Merging publishes to the live site.**
+4. Open the live site and check that the dashboard and the map load.
 
 A dataset with a structural fault, such as a missing source or an unknown district, stops the build, so the live site keeps its last working version.
 

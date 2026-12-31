@@ -96,7 +96,7 @@ These cut-offs compare districts in one month. They are not scientific disease t
 | --- | --- | --- | --- |
 | District reference points | Real | Checked December 2026 | GeoNames, Wikipedia and other public web sources, recorded for each district |
 | Monthly climate | Real, model estimates | December 2025 to November 2026 | ERA5 reanalysis (ECMWF, Copernicus Climate Change Service), via [Open-Meteo.com](https://open-meteo.com/), downloaded 30 December 2026 |
-| *Phytophthora* observations | **Simulated** | December 2025 to November 2026 | Made for this project |
+| *Phytophthora* observations | **Simulated** | Three dates: 15 January, 15 June and 15 November 2026 | Made for this project |
 | Farm conditions | **Simulated** | November 2026 | Made for this project |
 | Risk factors | **Simulated** | November 2026 | Made for this project |
 
@@ -118,8 +118,8 @@ Each district is shown as one point at a reference town, never at a farm. No vil
 
 Every record is checked when the site is built.
 
-- **A bad value:** the record is left out and listed in the dashboard's validation report. It is never corrected or guessed.
-- **A structural fault:** the build stops, so the fault cannot reach the live site. Examples are a dataset with no source, a record for an unknown district, or two records for the same district and month.
+- **A bad value in a climate, disease, farm or risk factor record:** the record is left out and listed in the dashboard's validation report. It is never corrected or guessed.
+- **A structural fault:** the build stops, so the fault cannot reach the live site. Examples are any error in the list of districts, a dataset with no source, a record for an unknown district, or a second record where only one is expected, such as two climate records for one district and month.
 
 Of the 378 records, one is left out: Hulu Perak's disease observation for 15 June 2026, which has an impossible incidence of 112% on purpose, to show that the check works. The page shows "No valid record" for that date.
 
