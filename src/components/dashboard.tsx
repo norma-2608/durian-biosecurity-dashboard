@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Component, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { DetailDialog } from "@/components/detail-dialog";
 import { DistrictRecords } from "@/components/district-records";
 import { LocationFilter } from "@/components/location-filter";
@@ -71,7 +72,7 @@ class PanelBoundary extends Component<
 }
 
 /** The pop-ups. One value, so only one can be open at a time. */
-type OpenDetail = "method";
+type OpenDetail = "register" | "method";
 
 const BUTTON =
   "cursor-pointer rounded-md border border-forest-800 bg-white px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
@@ -110,6 +111,18 @@ export function Dashboard({
     // nowhere to return to when the pop-up closes.
     currentTarget.focus();
     setOpenDetail(detail);
+  };
+
+  const close = () => setOpenDetail(null);
+
+  const chooseFromRegister = (id: string) => {
+    // The page behind a pop-up cannot take focus, so the pop-up must be gone
+    // before focus moves to the result.
+    flushSync(() => {
+      setSelectedId(id);
+      close();
+    });
+    document.getElementById(SELECTED_AREA_ID)?.focus();
   };
 
   return (
@@ -211,16 +224,16 @@ export function Dashboard({
         )}
       </section>
 
-      <RiskRegister
-        areas={areas}
-        disease={disease}
-        assessmentPeriod={assessmentPeriod}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
-
       <div>
         <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => open("register", event)}
+            className={BUTTON}
+          >
+            Open risk register ({areas.length} districts)
+          </button>
           <button
             type="button"
             aria-haspopup="dialog"
@@ -249,11 +262,19 @@ export function Dashboard({
         </p>
       </div>
 
+      {openDetail === "register" && (
+        <DetailDialog title="Risk register" onClose={close}>
+          <RiskRegister
+            areas={areas}
+            disease={disease}
+            assessmentPeriod={assessmentPeriod}
+            selectedId={selectedId}
+            onSelect={chooseFromRegister}
+          />
+        </DetailDialog>
+      )}
       {openDetail === "method" && (
-        <DetailDialog
-          title="Method and data sources"
-          onClose={() => setOpenDetail(null)}
-        >
+        <DetailDialog title="Method and data sources" onClose={close}>
           <MethodologyPanel
             areas={areas}
             assessmentPeriod={assessmentPeriod}

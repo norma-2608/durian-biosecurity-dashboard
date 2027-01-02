@@ -1,6 +1,5 @@
 import { useState, type FocusEvent } from "react";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
-import { SELECTED_AREA_ID } from "@/components/selected-area-panel";
 import { formatMonth, formatScore } from "@/lib/format";
 import type {
   AreaAssessment,
@@ -113,10 +112,11 @@ type RiskRegisterProps = {
   disease: string;
   assessmentPeriod: string;
   selectedId: string | null;
+  /** Called when a row is chosen, also when it is the selected one. */
   onSelect: (id: string) => void;
 };
 
-/** Every area's result in one table. It shows the engine's output only. */
+/** In a pop-up: every area's result in one table. It shows the engine's output only. */
 export function RiskRegister({
   areas,
   disease,
@@ -163,17 +163,11 @@ export function RiskRegister({
   };
 
   return (
-    <section
-      aria-labelledby="risk-register-heading"
-      className="min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6"
-    >
-      <h2 id="risk-register-heading" className="font-semibold text-forest-800">
-        Risk register
-      </h2>
+    <>
       {/* Above the table, so the limits are read before the numbers. */}
-      <div className="mt-1 max-w-4xl space-y-2 text-sm text-stone-600">
+      <div className="max-w-4xl space-y-2 text-sm text-stone-600">
         <p>
-          Choose a district to select it across the dashboard. Use the
+          Choose a district to close this window and see its result. Use the
           underlined column headings to sort.
         </p>
         <p>
@@ -284,19 +278,6 @@ export function RiskRegister({
                     ) : (
                       <span className="font-normal">No score</span>
                     )}
-                    {/* The result is far above this table. */}
-                    {selected && (
-                      <a
-                        href={`#${SELECTED_AREA_ID}`}
-                        className="block w-fit py-1 font-semibold text-forest-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
-                      >
-                        See result
-                        <span className="sr-only">
-                          {" "}
-                          for {location.displayName}
-                        </span>
-                      </a>
-                    )}
                   </td>
                   <td className="px-1.5 py-2 sm:px-3">
                     <RiskBadge label={riskLabel(risk)} />
@@ -317,6 +298,6 @@ export function RiskRegister({
           </tbody>
         </table>
       </div>
-    </section>
+    </>
   );
 }
