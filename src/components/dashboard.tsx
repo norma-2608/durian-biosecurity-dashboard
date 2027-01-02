@@ -1,14 +1,19 @@
 "use client"; // The dashboard's only client boundary (ARCHITECTURE §4.2).
 
 import dynamic from "next/dynamic";
-import { Component, useState, type ReactNode } from "react";
+import { Component, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { DetailDialog } from "@/components/detail-dialog";
 import { DistrictRecords } from "@/components/district-records";
 import { LocationFilter } from "@/components/location-filter";
 import { MethodologyPanel } from "@/components/methodology-panel";
 import { RiskRegister } from "@/components/risk-register";
 import {
+  DETAIL_BUTTON,
+  RatingDetail,
   SELECTED_AREA_ID,
   SelectedAreaPanel,
+  type DistrictDetail,
 } from "@/components/selected-area-panel";
 import { SummaryCards } from "@/components/summary-cards";
 import type {
@@ -26,14 +31,14 @@ const RiskMap = dynamic(
     // The map's own height (see risk-map.tsx) plus roughly that of the text
     // around it, so the page below hardly moves when the map appears.
     loading: () => (
-      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)]">
+      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)] lg:min-h-[calc(min(25rem,75svh)+7rem)]">
         Loading the map…
       </p>
     ),
   },
 );
 
-// Browser only, and fetched once a district is chosen: Recharts is large.
+// Browser only, and fetched when its pop-up is opened: Recharts is large.
 const ClimateCharts = dynamic(
   () =>
     import("@/components/climate-chart").then((module) => module.ClimateCharts),
@@ -69,10 +74,14 @@ class PanelBoundary extends Component<
   }
 }
 
+/** The pop-ups. One value, so only one can be open at a time. */
+type OpenDetail = DistrictDetail | "register" | "method";
+
 type DashboardProps = Pick<
   DashboardData,
   "areas" | "disease" | "assessmentPeriod" | "climate" | "metadata" | "report"
 > & {
+  factorMeta: DatasetMeta;
   climateMeta: DatasetMeta;
   diseaseMeta: DatasetMeta;
   farmMeta: DatasetMeta;
@@ -87,6 +96,7 @@ export function Dashboard({
   climate,
   metadata,
   report,
+  factorMeta,
   climateMeta,
   diseaseMeta,
   farmMeta,
@@ -95,10 +105,39 @@ export function Dashboard({
 }: DashboardProps) {
   // The one shared selection. Every panel reads it or sets it.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openDetail, setOpenDetail] = useState<OpenDetail | null>(null);
   const selectedArea = areas.find(({ location }) => location.id === selectedId);
 
+  const open = (detail: OpenDetail, { currentTarget }: MouseEvent<HTMLElement>) => {
+    // Safari does not focus a clicked button. Without this, focus would have
+    // nowhere to return to when the pop-up closes.
+    currentTarget.focus();
+    setOpenDetail(detail);
+  };
+
+  const close = () => setOpenDetail(null);
+
+  const chooseFromRegister = (id: string) => {
+    // The page behind a pop-up cannot take focus, so the pop-up must be gone
+    // before focus moves to the result.
+    flushSync(() => {
+      setSelectedId(id);
+      close();
+    });
+    // Scrolled separately: on a short screen, focus alone can leave the
+    // district's name above the top edge.
+    const result = document.getElementById(SELECTED_AREA_ID);
+    result?.focus({ preventScroll: true });
+    result?.scrollIntoView({ block: "start" });
+  };
+
+  // Pop-ups about a district name it: "Climate charts: Raub, Pahang".
+  const districtName =
+    selectedArea &&
+    `${selectedArea.location.displayName}, ${selectedArea.location.state}`;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">
@@ -136,7 +175,7 @@ export function Dashboard({
       <div className="grid gap-6 lg:grid-cols-3">
         <section
           aria-labelledby="map-heading"
-          className="relative min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 lg:col-span-2"
+          className="relative min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 lg:col-span-2 lg:p-5"
         >
           <h2 id="map-heading" className="font-semibold text-forest-800">
             Risk map
@@ -160,55 +199,111 @@ export function Dashboard({
           area={selectedArea}
           assessmentPeriod={assessmentPeriod}
           factorLabels={factorLabels}
-          climateMeanings={climateMeanings}
+          onOpen={open}
         />
       </div>
 
-      <section
-        aria-labelledby="records-heading"
-        className="min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6"
-      >
-        <h2 id="records-heading" className="font-semibold text-forest-800">
-          Climate, disease and farm records
-        </h2>
-        {selectedArea ? (
-          <>
-            <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
-              <ClimateCharts
-                area={selectedArea}
-                climate={climate}
-                climateMeta={climateMeta}
-              />
-            </PanelBoundary>
-            {/* Outside the boundary, so a chart failure does not hide them. */}
-            <DistrictRecords
-              area={selectedArea}
-              disease={disease}
-              diseaseMeta={diseaseMeta}
-              farmMeta={farmMeta}
-            />
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-stone-600">
-            Choose a district from the menu, the map or the risk register to
-            see its climate, disease and farm records.
-          </p>
-        )}
-      </section>
+      <div>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => open("register", event)}
+            className={DETAIL_BUTTON}
+          >
+            Open risk register ({areas.length} districts)
+          </button>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => open("method", event)}
+            className={DETAIL_BUTTON}
+          >
+            Method and data sources
+          </button>
+        </div>
+        <p className="mt-3 text-sm text-stone-800">
+          Demonstration risk index: not a forecast or an official DOA
+          classification.
+          {/* Never credit a real provider with simulated figures. */}
+          {!climateMeta.simulated && (
+            <>
+              {" "}
+              Climate data:{" "}
+              <a
+                href="https://open-meteo.com/"
+                className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+              >
+                Open-Meteo.com
+              </a>
+            </>
+          )}
+        </p>
+      </div>
 
-      <RiskRegister
-        areas={areas}
-        disease={disease}
-        assessmentPeriod={assessmentPeriod}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
-      <MethodologyPanel
-        areas={areas}
-        assessmentPeriod={assessmentPeriod}
-        metadata={metadata}
-        report={report}
-      />
+      {selectedArea && openDetail === "factors" && (
+        <DetailDialog
+          title={`Why this rating: ${districtName}`}
+          size="narrow"
+          onClose={close}
+        >
+          <RatingDetail
+            area={selectedArea}
+            assessmentPeriod={assessmentPeriod}
+            factorLabels={factorLabels}
+            climateMeanings={climateMeanings}
+            factorMeta={factorMeta}
+            climateMeta={climateMeta}
+          />
+        </DetailDialog>
+      )}
+      {selectedArea && openDetail === "climate" && (
+        <DetailDialog title={`Climate charts: ${districtName}`} onClose={close}>
+          <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
+            <ClimateCharts
+              area={selectedArea}
+              climate={climate}
+              climateMeta={climateMeta}
+            />
+          </PanelBoundary>
+        </DetailDialog>
+      )}
+      {selectedArea && openDetail === "records" && (
+        <DetailDialog
+          title={`Disease and farm records: ${districtName}`}
+          onClose={close}
+        >
+          <DistrictRecords
+            area={selectedArea}
+            disease={disease}
+            diseaseMeta={diseaseMeta}
+            farmMeta={farmMeta}
+          />
+        </DetailDialog>
+      )}
+      {openDetail === "register" && (
+        <DetailDialog title="Risk register" onClose={close}>
+          <RiskRegister
+            areas={areas}
+            disease={disease}
+            assessmentPeriod={assessmentPeriod}
+            factorMeta={factorMeta}
+            climateMeta={climateMeta}
+            selectedId={selectedId}
+            onSelect={chooseFromRegister}
+          />
+        </DetailDialog>
+      )}
+      {openDetail === "method" && (
+        <DetailDialog title="Method and data sources" onClose={close}>
+          <MethodologyPanel
+            areas={areas}
+            assessmentPeriod={assessmentPeriod}
+            metadata={metadata}
+            report={report}
+          />
+        </DetailDialog>
+      )}
     </div>
   );
 }

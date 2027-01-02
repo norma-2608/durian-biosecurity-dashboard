@@ -1,6 +1,6 @@
 # Durian Biosecurity Dashboard
 
-**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; 21 districts in §5 and the climate class in §8, 30 December 2026)  
+**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; 21 districts in §5 and the climate class in §8, 30 December 2026; build order in §18 and §19, 31 December 2026; pop-up details in §9, 2 January 2027)  
 **Capstone:** National Climate-Adaptive Biosecurity Framework for Malaysia’s Durian Industry  
 **Approach:** From Reactive Management to Proactive, Data-Driven Protection
 
@@ -109,6 +109,7 @@ Show the contributing factors and calculation methodology in the interface. Reje
 Use a clean, professional, government-inspired interface with agricultural green, neutral backgrounds and readable typography.
 
 - Single-page dashboard with a header, location filter, summary cards, map, climate charts, risk register and selected-area recommendations.
+- Detail may open in a pop-up window. The banner, index, class, recommended action and missing inputs stay on the main page.
 - Desktop-first layout that remains usable on mobile devices.
 - Green for low risk, amber for moderate risk, red for high risk and grey for unassessed risk; always accompany colours with text labels.
 - Display a prominent `Capstone MVP — Demonstration Data` notice when simulated data is used.
@@ -260,7 +261,7 @@ Add a second page, `/data-map`, listing official information sources for durian 
 - "Report a pest or disease" links to the official DOA channel. The application does not accept reports or submissions.
 - Agency names are used only to point to their public information. No agency logos or branding are used.
 - Both pages share one header with two tabs: Risk Dashboard and Data Map.
-- The Data Map is built after the core dashboard and sign-in are complete (T1–T13). If time runs short, it moves to the roadmap without affecting the acceptance criteria in §13.
+- The Data Map is built after the core dashboard (T1–T12), the simpler main page (T19) and the contacts (T20), and before sign-in (T13). Until T13 it is public. If time runs short, it moves to the roadmap without affecting the acceptance criteria in §13.
 
 Additional acceptance criteria:
 
@@ -277,7 +278,7 @@ Only signed-in users can view the application. Accounts are created by invitatio
 - Only the minimum personal data is stored: email address and name. A privacy note on the sign-in page says what is stored and why.
 - Roles, per-user data and audit logs are not part of the MVP (see §15).
 - Secrets are kept only in Vercel environment variables, never in the repository. Preview deployments use a separate Neon branch, never production accounts.
-- Sign-in is built after the core dashboard is complete (T13).
+- Sign-in (T13) is built last, after T19, T20, T14, T15 and T17 (order changed 31 December 2026). Only the optional AI question box (T18) comes after it. Until T13 is merged the site is public, so it must hold no personal or restricted data.
 
 Additional acceptance criteria:
 - A signed-out visitor to any page is sent to the sign-in page.

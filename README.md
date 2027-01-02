@@ -8,14 +8,19 @@ A capstone Minimum Viable Product (MVP) for the proposed National Climate-Adapti
 
 ## What it does
 
-Choose a district from the menu, the map or the risk register. The map, the district's result, its records and the register all follow the same choice.
+Choose a district from the menu, the map or the risk register. The map, the district's result, its records and the register all follow the same choice. The main page shows the overview, the map and the chosen district's result; the details open in pop-up windows.
 
 - **Summary:** number of districts assessed, number in each risk class, disease and assessment period
 - **Risk map:** one marker per district, at a reference town
-- **Selected area:** the index, the factors behind it, an indicative action and the climate class
-- **Climate, disease and farm records:** monthly rainfall, humidity and temperature, with the simulated disease and farm records
+- **Selected area:** the index, its class, an indicative action and the climate class, or the missing inputs if there is no score
+
+In pop-up windows:
+
+- **Why this rating:** the factors behind the index, and what the climate class means
+- **Climate charts:** monthly rainfall, humidity and temperature
+- **Disease and farm records:** the simulated records of the district
 - **Risk register:** all districts in one sortable table
-- **Methodology and sources:** the method, data sources, data checks and limitations
+- **Method and data sources:** the method, data sources, data checks and limitations
 
 ## Run it on your computer
 
@@ -67,7 +72,7 @@ A dataset with a structural fault, such as a missing source or an unknown distri
 ## Limitations
 
 - The index is **not** a probability of infection, a forecast of outbreaks or an official risk classification. Its weights and thresholds are demonstration assumptions, not validated scientific parameters.
-- The factor values behind the index are simulated. They are not calculated from the climate, disease or farm records on the page, so the index does not respond to the weather.
+- The factor values behind the index are simulated. They are not calculated from the climate, disease or farm records in the dashboard, so the index does not respond to the weather.
 - The disease and farm records are invented. No result says anything about real disease in a district.
 - The climate figures are model estimates on a grid of about 25 km, not station readings and not MET Malaysia data.
 - The dashboard covers one disease group and one assessment month, November 2026. Its data does not update by itself.
@@ -91,4 +96,4 @@ A dataset with a structural fault, such as a missing source or an unknown distri
 
 ## Status
 
-The core dashboard (T1 to T12) is built. The MVP is complete once one intended user has done the usability test in [`docs/build-playbook.md`](docs/build-playbook.md) §9. Next is T13, sign-in with invited accounts; until then, anyone with the link can view the live site.
+The core dashboard (T1 to T12) is built. The MVP is complete once one intended user has done the usability test in [`docs/build-playbook.md`](docs/build-playbook.md) §9. Sign-in with invited accounts (T13) is built last; until then, anyone with the link can view the live site.

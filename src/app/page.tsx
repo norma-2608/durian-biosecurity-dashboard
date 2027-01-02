@@ -49,6 +49,7 @@ export default function DashboardPage() {
           climate={climate}
           metadata={metadata}
           report={report}
+          factorMeta={metaOf("risk-factors")}
           climateMeta={metaOf("climate")}
           diseaseMeta={metaOf("disease")}
           farmMeta={metaOf("farms")}
