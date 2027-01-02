@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.14, sign-in moved to last and the Data Map design settled (§4.4, §15; scope-change-005); methodology and README completed (T12); polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.15, simpler main page with pop-up details (T19, §4.2, §8, AD-18); sign-in moved to last and the Data Map design settled (§4.4, §15; scope-change-005); methodology and README completed (T12); polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, data and limitations)
@@ -77,7 +77,7 @@ Because the data is static, the page is pre-rendered once and served as static H
 
 `src/components/dashboard.tsx` is the single **Client Component** boundary (`"use client"`) on the dashboard page. It:
 
-- Holds the only piece of shared interactive state: `selectedLocationId: string | null`. The register keeps its own sort order, which no other panel needs.
+- Holds the two shared state values: `selectedLocationId: string | null`, and `openDetail`, which says which pop-up is open: `"factors" | "climate" | "records" | "register" | "method" | null`. One value means one pop-up at a time. The register keeps its own sort order, which no other panel needs; it starts again at highest index first each time the register is opened.
 - Passes the assessed areas and the selection down to every panel.
 - Receives selection events from the location filter, the map and the register, so all three update the same state.
 
@@ -91,26 +91,30 @@ page.tsx (server, build time)
            ├─ <SummaryCards areas>
            ├─ <RiskMap areas selected>              → setSelected(id)
            │     (dynamic import, ssr: false)
-           ├─ <SelectedAreaPanel area factorLabels climateMeanings>
-           │     ├─ <FactorBreakdown contributions>
+           ├─ <SelectedAreaPanel area factorLabels>  → setOpenDetail("factors" | "climate" | "records")
            │     └─ <Recommendations risk>
-           ├─ Climate, disease and farm records          ← one section
-           │     ├─ <ClimateCharts area climate climateMeta>
-           │     │     (dynamic import, ssr: false)
-           │     └─ <DistrictRecords area disease diseaseMeta farmMeta>
-           ├─ <RiskRegister areas selected>         → setSelected(id)
-           └─ <MethodologyPanel areas assessmentPeriod metadata report>
+           ├─ Two buttons                           → setOpenDetail("register" | "method")
+           ├─ One line: demonstration index limit, Open-Meteo.com link
+           └─ <DetailDialog title>                  ← only while openDetail is set; holds one of:
+                 ├─ <RatingDetail area factorLabels climateMeanings>
+                 │     └─ <FactorBreakdown contributions>
+                 ├─ <ClimateCharts area climate climateMeta>   (dynamic import, ssr: false)
+                 ├─ <DistrictRecords area disease diseaseMeta farmMeta>
+                 ├─ <RiskRegister areas selected>   → setSelected(id), closes the pop-up
+                 └─ <MethodologyPanel areas assessmentPeriod metadata report>
 ```
 
 **Why this keeps the panels consistent (brief §6, acceptance criteria):** every panel reads from the same `areas` array, computed once by the same engine, and the same `selectedLocationId`. No panel holds its own copy of risk data, so the map and the register cannot disagree.
 
+**Pop-up details (T19).** The page answers three questions: the overall picture, where the risk is, and what to do in the chosen district. Everything else opens in `<DetailDialog>`, one reusable pop-up built on the browser's own `<dialog>` element (AD-18). Pop-ups read the same `areas` and selection as the page, so nothing is recalculated. Content is rendered only while the pop-up is open, so the charts are measured at their real width and Recharts is fetched only when it is needed. The pop-up closes with its Close button, the Esc key or a click outside, and focus returns to the button that opened it. Choosing a district in the register closes the pop-up and moves focus to the selected-area panel. These never move into a pop-up alone: the demonstration-data banner, the index, its class, the recommended action, the missing inputs of an Unassessed district and, later, T17's weather warning.
+
 **Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset, rejected rows included. Only a rejected row whose date is itself invalid cannot be placed; it appears in the validation report. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two farm rows for one district, whatever their dates, and two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
 
-**Recommendations and methodology (T10).** `<Recommendations>` shows the action the engine returned for the class, so it always matches the register. The methodology panel shows each dataset's own metadata, with location IDs and field names replaced by plain words, and the validation report. It is visible without choosing a district, so the Open-Meteo.com link is always on the page.
+**Recommendations and methodology (T10).** `<Recommendations>` shows the action the engine returned for the class, so it always matches the register. The methodology panel shows each dataset's own metadata, with location IDs and field names replaced by plain words, and the validation report. It opens without choosing a district. The Open-Meteo.com link that is always on the page is in the one line under the buttons (T19).
 
-**Climate charts (T9).** Three separate charts, one per measure, so no chart has two scales. Recharts is fetched only once a district is chosen. The charts show every month of the dataset's period: a `null` value, or a month with no accepted row, is a gap and is also named in words, because a missing rainfall bar looks the same as 0 mm. All districts share the same scales. The colour is blue, because green, amber and red belong to the risk index. An error boundary keeps a chart failure inside its own panel, as for the map.
+**Climate charts (T9).** Three separate charts, one per measure, so no chart has two scales. Recharts is fetched only when the charts are opened (T19). The charts show every month of the dataset's period: a `null` value, or a month with no accepted row, is a gap and is also named in words, because a missing rainfall bar looks the same as 0 mm. All districts share the same scales. The colour is blue, because green, amber and red belong to the risk index. An error boundary keeps a chart failure inside its own panel, as for the map.
 
-**Why no state library:** one selection value and a read-only dataset do not need Redux, Zustand or Context. Props from `Dashboard` are enough. If prop-passing becomes awkward, a single React Context is the next step.
+**Why no state library:** two small values and a read-only dataset do not need Redux, Zustand or Context. Props from `Dashboard` are enough. If prop-passing becomes awkward, a single React Context is the next step.
 
 **Why the selection exists from T5:** the filter, register and map are built in T5, T6 and T7. Each one connects to the shared selection as it is built, so nothing is rewired later.
 
@@ -369,7 +373,8 @@ durian-biosecurity-dashboard/
 │   ├── components/
 │   │   ├── site-header.tsx      # Server: title band + tabs, `active` prop, signed-in user
 │   │   ├── user-menu.tsx        # Client: user name + Sign out (T13)
-│   │   ├── dashboard.tsx        # Client boundary, selection state
+│   │   ├── dashboard.tsx        # Client boundary, selection and open pop-up
+│   │   ├── detail-dialog.tsx    # One reusable pop-up, native <dialog> (T19)
 │   │   ├── data-map.tsx         # Client: category + search state, results list
 │   │   ├── demo-data-banner.tsx
 │   │   ├── location-filter.tsx
@@ -429,7 +434,7 @@ types  ◄──  lib (config, engine, validation, load)  ◄──  app/page.ts
 
 ## 8. User interface structure
 
-Desktop-first single page (brief §9). On mobile, columns stack in the same order.
+Desktop-first single page (brief §9). The main page holds the overview, the map and the chosen district's result; the rest opens in pop-ups (T19, §4.2). On mobile, columns stack in the same order and a pop-up fills the screen.
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
@@ -442,22 +447,23 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 │ [Areas assessed] [Low/Mod/High/Unassessed] [Disease] [Period]│
 ├───────────────────────────────┬──────────────────────────────┤
 │                               │ Selected area                │
-│          GIS risk map         │  score · class · factors     │
+│          GIS risk map         │  score · class               │
 │                               │  recommended action          │
+│                               │  climate class               │
+│                               │  [Why this rating]           │
+│                               │  [Climate charts]            │
+│                               │  [Disease and farm records]  │
 ├───────────────────────────────┴──────────────────────────────┤
-│ Climate, disease and farm records                            │
-│  rainfall · humidity · temperature charts (units)            │
-│  disease observations · farm conditions (simulated, T9b)     │
+│ [Open risk register (21 districts)] [Method and data sources]│
+│ Demonstration risk index: not a forecast … · Open-Meteo link │
 ├──────────────────────────────────────────────────────────────┤
-│ Risk register (sortable table, row selects area)             │
-├──────────────────────────────────────────────────────────────┤
-│ Methodology · data sources · limitations · validation report │
+│ Contacts (T20)                                               │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 - **Risk colours** are defined once as Tailwind theme tokens and used only through `<RiskBadge>` and the map markers, which share its colours: green for Low, amber for Moderate, red for High, grey for Unassessed, always with a text label.
 - **Accessibility:** the register is a real `<table>`, and rows are selectable with the keyboard. The filter is a native `<select>`. Map markers have accessible names, and the filter and register give a full non-map path through the dashboard. Focus order follows the visual order. A "Skip the map" link, shown on keyboard focus, passes over the 21 markers (T11).
-- **Narrow screens:** the selected-area panel sits below the map, far from the district menu, so a link under the menu leads to the result once a district is chosen (T8). The chosen row of the register has the same link at every width, because the result is far above the table. From 360px wide, the register shows the district, index and class together; the other columns scroll sideways (T11).
+- **Narrow screens:** the selected-area panel sits below the map, far from the district menu, so a link under the menu leads to the result once a district is chosen (T8). Choosing a row in the register closes the pop-up and moves focus to the result (T19). From 360px wide, the register shows the district, index and class together; the other columns scroll sideways (T11).
 - **Empty and error states:** no selection shows a prompt to choose an area. A failed map shows a message, and the rest of the page keeps working. Rejected data rows are listed in the validation report.
 - **No official branding** (DOA or MET logos, crests) without permission.
 
@@ -473,7 +479,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | Security | Secrets only in Vercel and an untracked `.env.local`; the only server route is the Neon SDK handler; no form data of ours reaches a server; personal data limited to invited users' email and name; no grower data; production source maps off; `.gitignore` before the first commit |
 | Access | Every page behind sign-in from T13 (§4.6); invite-only; previews use a separate Neon branch |
 | Performance | Static pre-render; Leaflet and Recharts loaded on the client only; datasets are small |
-| Licensing | OSM attribution visible on the map; a visible link to Open-Meteo.com wherever its climate data is shown (T9, T10); GeoJSON used only with a recorded licence |
+| Licensing | OSM attribution visible on the map; a visible link to Open-Meteo.com wherever its climate data is shown (T9, T10) and always on the main page (T19); GeoJSON used only with a recorded licence |
 
 ## 10. Testing strategy
 
@@ -541,6 +547,7 @@ No other runtime dependency without approval (house rules). No ORM: we write no 
 | AD-13 | Unknown location IDs are fatal; bad values are row-level | Mismatched IDs mean the datasets are out of step; bad values are data quality and the demo should show them | Treating every failure as row-level: hides configuration errors |
 | AD-14 | Neon's managed sign-in service, holding accounts and sessions only | Owner's choice; managed, so no password handling of our own; dashboard data stays static, so the risk engine is untouched | Neon Postgres for all data: rewrites the data pipeline for no MVP benefit. Hand-built auth: security risk |
 | AD-15 | Access gated by a request check with invite-only accounts; pages stay pre-rendered; built after T12 | Smallest change that demonstrates access control; MVP complete before sign-in is added | Roles or per-user data (options B–D): roadmap. Sign-in from T1: slows every preview |
+| AD-18 | Pop-ups use the browser's native `<dialog>` element, in one component (T19). AD-16 and AD-17 are kept for scope-change-004 | Keeps keyboard focus inside the pop-up, closes on Esc and blocks the page behind without any library | A dialog library: a new dependency for one component. Separate pages per district: loses the map and the overview |
 
 ## 14. Future extension points (not built in the MVP)
 
@@ -586,6 +593,7 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **T9b District records added** (owner's decision). Brief §6 step 4 asks for climate, disease and farm information together, but no ticket showed the disease and farm records. They go in the climate row, not beside the score, because they do not feed the index | §4.2, §8, §16 |
 | 31 Dec 2026 | **Build order changed: T19, T20, T14, T15, T17, then T13** (owner's decision). Sign-in comes last; ticket numbers stay the same. The optional T18 still comes only after T13. The site is public until then | §4.4, §4.6; scope-change-005 |
 | 31 Dec 2026 | **Data Map design settled.** Contacts come from `contacts.json` by `contactId`; search is one pure function; results are cards; English and Malay search words | §4.4, §5.1, §16; T14 |
+| 2 Jan 2027 | **Simpler main page (T19).** Factors, climate charts, records, register and methodology open in pop-ups built on the native `<dialog>`. The banner, index, class, action, missing inputs and the one-line limit stay on the page. Scores are unchanged | §4.2, §8, AD-18, §16; brief §9 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -599,7 +607,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `.gitignore` | T1 | | ☑ |
 | `brief.md`, `ARCHITECTURE.md`, `CLAUDE.md`, `docs/build-playbook.md` | T1 | kept in step with the project docs | ☑ |
-| `README.md` | T1 | T12 (limitations, deploy), T14 (second page) | ☑ |
+| `README.md` | T1 | T12 (limitations, deploy), T19 (page layout), T14 (second page) | ☑ |
 | `package.json`, `package-lock.json` | T1 | T7 (Leaflet), T9 (Recharts), T13 (Neon sign-in SDK) | ☑ |
 | `tsconfig.json`, `next.config.ts`, `eslint.config.mjs` | T1 | | ☑ |
 | `vitest.config.ts` | T1 | | ☑ |
@@ -628,17 +636,18 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `user-menu.tsx` | T13 | | ☐ |
 | `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☑ |
 | `dashboard.tsx` | T5 | each panel ticket adds its panel | ☑ |
+| `detail-dialog.tsx` | T19 | T20 (contacts) | ☐ |
 | `location-filter.tsx` | T5 | | ☑ |
 | `summary-cards.tsx` | T5 | | ☑ |
 | `risk-badge.tsx` | T5 | T7 (colours shared with the map markers) | ☑ |
-| `risk-register.tsx` | T6 | | ☑ |
+| `risk-register.tsx` | T6 | T19 (moved into a pop-up) | ☑ |
 | `risk-map.tsx` | T7 | | ☑ |
-| `selected-area-panel.tsx` | T8 | T10 (recommendations) | ☑ |
+| `selected-area-panel.tsx` | T8 | T10 (recommendations), T19 (shorter, with pop-up buttons) | ☑ |
 | `factor-breakdown.tsx` | T8 | | ☑ |
 | `climate-chart.tsx` | T9 | | ☑ |
-| `district-records.tsx` | T9b | | ☑ |
+| `district-records.tsx` | T9b | T19 (spacing in the pop-up) | ☑ |
 | `recommendations.tsx` | T10 | | ☑ |
-| `methodology-panel.tsx` | T10 | | ☑ |
+| `methodology-panel.tsx` | T10 | T19 (moved into a pop-up) | ☑ |
 | `data-map.tsx` | T14 | | ☐ |
 
 ### `src/lib` and `src/types`

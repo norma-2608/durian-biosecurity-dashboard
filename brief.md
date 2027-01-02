@@ -1,6 +1,6 @@
 # Durian Biosecurity Dashboard
 
-**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; 21 districts in §5 and the climate class in §8, 30 December 2026; build order in §18 and §19, 31 December 2026)  
+**Version:** 1.3 — Capstone MVP (adds §18 Data Map, 3 December 2026; §19 Sign-in, 4 December 2026; 21 districts in §5 and the climate class in §8, 30 December 2026; build order in §18 and §19, 31 December 2026; pop-up details in §9, 2 January 2027)  
 **Capstone:** National Climate-Adaptive Biosecurity Framework for Malaysia’s Durian Industry  
 **Approach:** From Reactive Management to Proactive, Data-Driven Protection
 
@@ -109,6 +109,7 @@ Show the contributing factors and calculation methodology in the interface. Reje
 Use a clean, professional, government-inspired interface with agricultural green, neutral backgrounds and readable typography.
 
 - Single-page dashboard with a header, location filter, summary cards, map, climate charts, risk register and selected-area recommendations.
+- Detail may open in a pop-up window. The banner, index, class, recommended action and missing inputs stay on the main page.
 - Desktop-first layout that remains usable on mobile devices.
 - Green for low risk, amber for moderate risk, red for high risk and grey for unassessed risk; always accompany colours with text labels.
 - Display a prominent `Capstone MVP — Demonstration Data` notice when simulated data is used.

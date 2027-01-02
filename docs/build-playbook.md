@@ -109,8 +109,8 @@ Each ticket file in `tickets/` has a **Builds** section copied from ARCHITECTURE
 | T14 | Data Map page | `data-map/page.tsx`, `data-map.tsx`, `source-search.ts`, `source-search.test.ts`, `sources.json` (entries "To verify"); Data Map tab in `site-header`; contacts read from T20's `contacts.json` | `/data-map` route; `sources.json` typed and validated at build; keyword search and **category filter only**; empty state; keyboard accessible | Low |
 | T15 | Verify directory entries | `sources.json` updated | Each contact and link checked against the agency's official website; `lastVerified` recorded; anything not verifiable stays "To verify". **Research may start any time** and is recorded in a project note; it goes into `sources.json` only after T14 | **Data honesty** |
 | T16 | *Optional* scenario control | Nothing until designed | **Blocked** until a design decision is recorded in ARCHITECTURE §4.5; only after T1–T15 pass; never overwrites baseline data | Scope creep |
-| T17 | Live weather and warnings | See `tickets/T17-live-weather.md` | Official MET Malaysia warnings and a 7-day forecast; a failed check never looks like "all clear"; index unchanged | **Data honesty** |
-| T18 | *Optional* AI question box | See `tickets/T18-ask-assistant.md` | Only after T13; answers from dashboard data only; never reachable signed out | **Scientific claims, secrets** |
+| T17 | Live weather and warnings | See `tickets/T17-live-weather.md` | Official MET Malaysia warnings and a 7-day forecast; a failed check never looks like "all clear"; index unchanged. The warning stays on the main page, never only in a pop-up; the forecast opens in a T19 pop-up | **Data honesty** |
+| T18 | *Optional* AI question box | See `tickets/T18-ask-assistant.md` | Only after T13; answers from dashboard data only; never reachable signed out. The question box opens in a T19 pop-up | **Scientific claims, secrets** |
 | T19 | Simpler main page with pop-up details | See `tickets/T19-simpler-main-page.md` | Detail moves into pop-ups; labels, limits and missing inputs stay visible; scores unchanged | **Data honesty** |
 | T20 | Contacts on the main page | See `tickets/T20-contacts.md` | Checked office details only, with the date; no personal contacts; T14 and T15 reuse `contacts.json` | **Data honesty** |
 
@@ -158,7 +158,7 @@ The book's five gates are Money, Secrets, Production, Deletes and Review. For th
 ## 9. Smoke test (run on every preview, ~10 minutes)
 
 1. The URL loads over https on a phone and a laptop, and the demo-data banner is visible.
-2. Each of the 21 districts can be selected; the map, register, charts and recommendation all agree.
+2. Each of the 21 districts can be selected; the map, register, charts and recommendation all agree. Open and close each of the five pop-ups: Why this rating, Climate charts, Disease and farm records, Risk register, Method and data sources.
 3. The deliberately incomplete area shows **Unassessed** (grey + text), not a score.
 4. Methodology, sources, dates and units are visible.
 5. A made-up URL shows a friendly 404.
