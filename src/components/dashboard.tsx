@@ -1,7 +1,8 @@
 "use client"; // The dashboard's only client boundary (ARCHITECTURE §4.2).
 
 import dynamic from "next/dynamic";
-import { Component, useState, type ReactNode } from "react";
+import { Component, useState, type MouseEvent, type ReactNode } from "react";
+import { DetailDialog } from "@/components/detail-dialog";
 import { DistrictRecords } from "@/components/district-records";
 import { LocationFilter } from "@/components/location-filter";
 import { MethodologyPanel } from "@/components/methodology-panel";
@@ -69,6 +70,12 @@ class PanelBoundary extends Component<
   }
 }
 
+/** The pop-ups. One value, so only one can be open at a time. */
+type OpenDetail = "method";
+
+const BUTTON =
+  "cursor-pointer rounded-md border border-forest-800 bg-white px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
+
 type DashboardProps = Pick<
   DashboardData,
   "areas" | "disease" | "assessmentPeriod" | "climate" | "metadata" | "report"
@@ -95,7 +102,15 @@ export function Dashboard({
 }: DashboardProps) {
   // The one shared selection. Every panel reads it or sets it.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openDetail, setOpenDetail] = useState<OpenDetail | null>(null);
   const selectedArea = areas.find(({ location }) => location.id === selectedId);
+
+  const open = (detail: OpenDetail, { currentTarget }: MouseEvent<HTMLElement>) => {
+    // Safari does not focus a clicked button. Without this, focus would have
+    // nowhere to return to when the pop-up closes.
+    currentTarget.focus();
+    setOpenDetail(detail);
+  };
 
   return (
     <div className="space-y-6">
@@ -203,12 +218,50 @@ export function Dashboard({
         selectedId={selectedId}
         onSelect={setSelectedId}
       />
-      <MethodologyPanel
-        areas={areas}
-        assessmentPeriod={assessmentPeriod}
-        metadata={metadata}
-        report={report}
-      />
+
+      <div>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={(event) => open("method", event)}
+            className={BUTTON}
+          >
+            Method and data sources
+          </button>
+        </div>
+        <p className="mt-3 text-sm text-stone-800">
+          Demonstration risk index: not a forecast or an official DOA
+          classification.
+          {/* Never credit a real provider with simulated figures. */}
+          {!climateMeta.simulated && (
+            <>
+              {" "}
+              Climate data:{" "}
+              <a
+                href="https://open-meteo.com/"
+                className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+              >
+                Open-Meteo.com
+              </a>
+            </>
+          )}
+        </p>
+      </div>
+
+      {openDetail === "method" && (
+        <DetailDialog
+          title="Method and data sources"
+          onClose={() => setOpenDetail(null)}
+        >
+          <MethodologyPanel
+            areas={areas}
+            assessmentPeriod={assessmentPeriod}
+            metadata={metadata}
+            report={report}
+          />
+        </DetailDialog>
+      )}
     </div>
   );
 }

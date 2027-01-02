@@ -191,7 +191,7 @@ type MethodologyPanelProps = Pick<
   "areas" | "assessmentPeriod" | "metadata" | "report"
 >;
 
-/** How the results are made, where the data comes from, and what to doubt. */
+/** In a pop-up: how the results are made, where the data comes from, and what to doubt. */
 export function MethodologyPanel({
   areas,
   assessmentPeriod,
@@ -210,14 +210,8 @@ export function MethodologyPanel({
   const rejected = report.flatMap((dataset) => dataset.rejected);
 
   return (
-    <section
-      aria-labelledby="methodology-heading"
-      className="min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6"
-    >
-      <h2 id="methodology-heading" className="font-semibold text-forest-800">
-        Methodology and sources
-      </h2>
-      <p className="mt-2 text-sm text-stone-800">
+    <>
+      <p className="text-sm text-stone-800">
         The index is not a probability of infection, a forecast of outbreaks or
         an official DOA risk classification. Its weights and thresholds are
         demonstration assumptions, not validated scientific parameters.
@@ -379,6 +373,6 @@ export function MethodologyPanel({
           </li>
         </ul>
       </Part>
-    </section>
+    </>
   );
 }
