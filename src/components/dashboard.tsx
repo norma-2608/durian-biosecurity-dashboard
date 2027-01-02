@@ -31,7 +31,7 @@ const RiskMap = dynamic(
     // The map's own height (see risk-map.tsx) plus roughly that of the text
     // around it, so the page below hardly moves when the map appears.
     loading: () => (
-      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)]">
+      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)] lg:min-h-[calc(min(28rem,75svh)+7rem)]">
         Loading the map…
       </p>
     ),
@@ -133,7 +133,7 @@ export function Dashboard({
     `${selectedArea.location.displayName}, ${selectedArea.location.state}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">

@@ -36,17 +36,17 @@ export function SummaryCards({
 
   return (
     <section aria-labelledby="summary-heading">
-      <h2 id="summary-heading" className="font-semibold text-forest-800">
+      <h2 id="summary-heading" className="sr-only">
         Summary
       </h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card title="Districts assessed">
           <p className="text-3xl font-bold">{assessed}</p>
           <p className="text-sm text-stone-600">of {areas.length} districts</p>
         </Card>
 
         <Card title="Demonstration risk index">
-          <ul className="space-y-1.5">
+          <ul className="grid gap-x-4 gap-y-1.5 xl:grid-cols-2">
             {LABELS.map((label) => (
               <li key={label} className="flex items-center justify-between">
                 <RiskBadge label={label} />

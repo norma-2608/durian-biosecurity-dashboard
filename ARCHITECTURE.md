@@ -620,7 +620,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | File | Built in | Extended in | Done |
 | --- | --- | --- | --- |
 | `layout.tsx` | T1 | | ☑ |
-| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (factor names, climate class meanings), T9 (climate series), T9b (disease and farm sources), T10 (all metadata, validation report) | ☑ |
+| `page.tsx` | T1 (shell) | T5 (data pipeline, `<Dashboard>`), T8 (factor names, climate class meanings), T9 (climate series), T9b (disease and farm sources), T10 (all metadata, validation report), T19 (factor source) | ☑ |
 | `not-found.tsx`, `error.tsx` | T1 | | ☑ |
 | `globals.css` | T1 | T5 (risk colour tokens) | ☑ |
 | `data-map/page.tsx` | T14 | | ☐ |
@@ -636,17 +636,17 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `user-menu.tsx` | T13 | | ☐ |
 | `demo-data-banner.tsx` | T1 | T5 (shown only if a dataset is simulated) | ☑ |
 | `dashboard.tsx` | T5 | each panel ticket adds its panel | ☑ |
-| `detail-dialog.tsx` | T19 | T20 (contacts) | ☐ |
+| `detail-dialog.tsx` | T19 | | ☑ |
 | `location-filter.tsx` | T5 | | ☑ |
-| `summary-cards.tsx` | T5 | | ☑ |
+| `summary-cards.tsx` | T5 | T19 (shorter on a laptop) | ☑ |
 | `risk-badge.tsx` | T5 | T7 (colours shared with the map markers) | ☑ |
 | `risk-register.tsx` | T6 | T19 (moved into a pop-up) | ☑ |
-| `risk-map.tsx` | T7 | | ☑ |
+| `risk-map.tsx` | T7 | T19 (shorter on a laptop) | ☑ |
 | `selected-area-panel.tsx` | T8 | T10 (recommendations), T19 (shorter, with pop-up buttons) | ☑ |
 | `factor-breakdown.tsx` | T8 | | ☑ |
 | `climate-chart.tsx` | T9 | | ☑ |
 | `district-records.tsx` | T9b | T19 (spacing in the pop-up) | ☑ |
-| `recommendations.tsx` | T10 | | ☑ |
+| `recommendations.tsx` | T10 | T19 (spacing) | ☑ |
 | `methodology-panel.tsx` | T10 | T19 (moved into a pop-up) | ☑ |
 | `data-map.tsx` | T14 | | ☐ |
 

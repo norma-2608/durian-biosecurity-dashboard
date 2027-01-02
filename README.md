@@ -8,14 +8,19 @@ A capstone Minimum Viable Product (MVP) for the proposed National Climate-Adapti
 
 ## What it does
 
-Choose a district from the menu, the map or the risk register. The map, the district's result, its records and the register all follow the same choice.
+Choose a district from the menu, the map or the risk register. The map, the district's result, its records and the register all follow the same choice. The main page shows the overview, the map and the chosen district's result; the details open in pop-up windows.
 
 - **Summary:** number of districts assessed, number in each risk class, disease and assessment period
 - **Risk map:** one marker per district, at a reference town
-- **Selected area:** the index, the factors behind it, an indicative action and the climate class
-- **Climate, disease and farm records:** monthly rainfall, humidity and temperature, with the simulated disease and farm records
+- **Selected area:** the index, its class, an indicative action and the climate class, or the missing inputs if there is no score
+
+In pop-up windows:
+
+- **Why this rating:** the factors behind the index, and what the climate class means
+- **Climate charts:** monthly rainfall, humidity and temperature
+- **Disease and farm records:** the simulated records of the district
 - **Risk register:** all districts in one sortable table
-- **Methodology and sources:** the method, data sources, data checks and limitations
+- **Method and data sources:** the method, data sources, data checks and limitations
 
 ## Run it on your computer
 

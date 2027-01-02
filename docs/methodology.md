@@ -4,7 +4,7 @@ How the Durian Biosecurity Dashboard produces its results, where its data comes 
 
 > **Demonstration only.** The demonstration risk index is not a probability of infection, a forecast of outbreaks or an official Department of Agriculture (DOA) risk classification. Its weights and thresholds are demonstration assumptions, not validated scientific parameters. The risk, disease and farm data are simulated.
 
-This document describes the MVP as of 31 December 2026, with November 2026 as the assessment month. The dashboard's own "Methodology and sources" section reads its weights, thresholds and dataset details from the files in use. If this document and that section ever differ, trust the dashboard and correct this document.
+This document describes the MVP as of 31 December 2026, with November 2026 as the assessment month. The dashboard's own "Method and data sources" window reads its weights, thresholds and dataset details from the files in use. If this document and that window ever differ, trust the dashboard and correct this document.
 
 ## 1. What the dashboard shows
 
