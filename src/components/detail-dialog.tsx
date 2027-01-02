@@ -60,6 +60,9 @@ export function DetailDialog({
       onMouseDown={(event) => {
         pressedOutside.current = isOutside(event);
       }}
+      onMouseUp={(event) => {
+        pressedOutside.current &&= isOutside(event);
+      }}
       onClick={(event) => {
         if (pressedOutside.current && isOutside(event)) {
           event.currentTarget.close();

@@ -15,7 +15,7 @@ For each of 21 districts in Malaysia, and for one disease group (*Phytophthora* 
 | **Demonstration risk index** (0 to 100) and its class | How would a transparent, weighted index rank these districts? | Five simulated factor values |
 | **Climate class** | Was this district wetter or drier than ten reference districts in November 2026? | Real rainfall estimates |
 
-The climate class never changes the index. The rainfall, humidity, temperature, disease and farm records shown on the page are there for context: **none of them is used to calculate the index.**
+The climate class never changes the index. The rainfall, humidity, temperature, disease and farm records shown in the dashboard are there for context: **none of them is used to calculate the index.**
 
 ## 2. Demonstration risk index
 

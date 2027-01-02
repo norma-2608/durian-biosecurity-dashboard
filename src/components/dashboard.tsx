@@ -31,7 +31,7 @@ const RiskMap = dynamic(
     // The map's own height (see risk-map.tsx) plus roughly that of the text
     // around it, so the page below hardly moves when the map appears.
     loading: () => (
-      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)] lg:min-h-[calc(min(28rem,75svh)+7rem)]">
+      <p className="mt-1 min-h-[calc(min(25rem,75svh)+11.5rem)] text-sm text-stone-600 sm:min-h-[calc(min(34rem,75svh)+7rem)] lg:min-h-[calc(min(25rem,75svh)+7rem)]">
         Loading the map…
       </p>
     ),
@@ -124,7 +124,11 @@ export function Dashboard({
       setSelectedId(id);
       close();
     });
-    document.getElementById(SELECTED_AREA_ID)?.focus();
+    // Scrolled separately: on a short screen, focus alone can leave the
+    // district's name above the top edge.
+    const result = document.getElementById(SELECTED_AREA_ID);
+    result?.focus({ preventScroll: true });
+    result?.scrollIntoView({ block: "start" });
   };
 
   // Pop-ups about a district name it: "Climate charts: Raub, Pahang".
@@ -171,7 +175,7 @@ export function Dashboard({
       <div className="grid gap-6 lg:grid-cols-3">
         <section
           aria-labelledby="map-heading"
-          className="relative min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 lg:col-span-2"
+          className="relative min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 lg:col-span-2 lg:p-5"
         >
           <h2 id="map-heading" className="font-semibold text-forest-800">
             Risk map

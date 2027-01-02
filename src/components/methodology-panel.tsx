@@ -225,7 +225,7 @@ export function MethodologyPanel({
         </p>
         <p>
           The factor values are simulated. They are not calculated from the
-          climate, disease or farm records shown on this page. The rainfall
+          climate, disease or farm records shown in this dashboard. The rainfall
           values were set by hand so that districts with more rain in {month}{" "}
           have higher ones. That is not a scientific conversion.
         </p>

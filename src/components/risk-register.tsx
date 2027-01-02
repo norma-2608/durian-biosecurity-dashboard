@@ -177,7 +177,7 @@ export function RiskRegister({
           underlined column headings to sort.
         </p>
         <p>
-          The index is out of 100 and is not a probability or a forecast. It
+          The index for {formatMonth(assessmentPeriod)} is out of 100 and is not a probability or a forecast. It
           uses simulated factors. The points show how much each factor adds to
           the index.
         </p>

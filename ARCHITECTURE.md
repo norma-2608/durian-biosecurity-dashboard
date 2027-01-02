@@ -108,7 +108,7 @@ page.tsx (server, build time)
 
 **Pop-up details (T19).** The page answers three questions: the overall picture, where the risk is, and what to do in the chosen district. Everything else opens in `<DetailDialog>`, one reusable pop-up built on the browser's own `<dialog>` element (AD-18). Pop-ups read the same `areas` and selection as the page, so nothing is recalculated. Content is rendered only while the pop-up is open, so the charts are measured at their real width and Recharts is fetched only when it is needed. The pop-up closes with its Close button, the Esc key or a click outside, and focus returns to the button that opened it. Choosing a district in the register closes the pop-up and moves focus to the selected-area panel. These never move into a pop-up alone: the demonstration-data banner, the index, its class, the recommended action, the missing inputs of an Unassessed district and, later, T17's weather warning.
 
-**Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset, rejected rows included. Only a rejected row whose date is itself invalid cannot be placed; it appears in the validation report. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two farm rows for one district, whatever their dates, and two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and the section says so.
+**Disease and farm records (T9b).** `load-data.ts` joins them to each district at build time. Every district shows the same observation dates, taken from the whole disease dataset, rejected rows included. Only a rejected row whose date is itself invalid cannot be placed; it appears in the validation report. A date with no accepted row for a district shows "No valid record", so a rejected row never simply disappears. Two valid rows for one district and date stop the build, as for risk factors. So do two farm rows for one district, whatever their dates, and two climate rows for one district and month, for every month the charts show. A `null` value shows as "Missing". The records never feed the index (§6.3), and their pop-up says so.
 
 **Recommendations and methodology (T10).** `<Recommendations>` shows the action the engine returned for the class, so it always matches the register. The methodology panel shows each dataset's own metadata, with location IDs and field names replaced by plain words, and the validation report. It opens without choosing a district. The Open-Meteo.com link that is always on the page is in the one line under the buttons (T19).
 
@@ -457,7 +457,7 @@ Desktop-first single page (brief §9). The main page holds the overview, the map
 │ [Open risk register (21 districts)] [Method and data sources]│
 │ Demonstration risk index: not a forecast … · Open-Meteo link │
 ├──────────────────────────────────────────────────────────────┤
-│ Contacts (T20)                                               │
+│ Contacts (planned, T20)                                      │
 └──────────────────────────────────────────────────────────────┘
 ```
 

@@ -133,7 +133,7 @@ export function SelectedAreaPanel({
       id={SELECTED_AREA_ID}
       tabIndex={-1}
       aria-labelledby="selected-area-heading"
-      className="min-w-0 scroll-mt-4 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+      className="min-w-0 scroll-mt-4 rounded-lg border border-stone-200 bg-white p-4 sm:p-6 lg:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
     >
       <h2 id="selected-area-heading" className="font-semibold text-forest-800">
         Selected area
@@ -186,13 +186,15 @@ export function SelectedAreaPanel({
             <span className="font-bold">{area.climateClass}</span>
           </p>
           <p className="mt-1 text-stone-600">
+            {area.climateClass !== "Unassessed" &&
+              "Based on estimated rainfall. "}
             Not a measure of disease risk, and not part of the index.
           </p>
         </div>
       )}
 
       {area && (
-        <div className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4">
+        <div className="mt-4 grid gap-2 border-t border-stone-200 pt-4 xl:grid-cols-2 xl:*:last:col-span-2">
           {DETAIL_BUTTONS.map(([detail, label]) => (
             <button
               key={detail}

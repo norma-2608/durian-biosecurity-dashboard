@@ -72,7 +72,7 @@ A dataset with a structural fault, such as a missing source or an unknown distri
 ## Limitations
 
 - The index is **not** a probability of infection, a forecast of outbreaks or an official risk classification. Its weights and thresholds are demonstration assumptions, not validated scientific parameters.
-- The factor values behind the index are simulated. They are not calculated from the climate, disease or farm records on the page, so the index does not respond to the weather.
+- The factor values behind the index are simulated. They are not calculated from the climate, disease or farm records in the dashboard, so the index does not respond to the weather.
 - The disease and farm records are invented. No result says anything about real disease in a district.
 - The climate figures are model estimates on a grid of about 25 km, not station readings and not MET Malaysia data.
 - The dashboard covers one disease group and one assessment month, November 2026. Its data does not update by itself.
