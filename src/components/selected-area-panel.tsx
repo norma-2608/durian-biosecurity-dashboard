@@ -86,6 +86,8 @@ export function RatingDetail({
         <MissingInputs risk={risk} factorLabels={factorLabels} />
       )}
       <p className="mt-2 text-sm text-stone-600">
+        {/* Here too, because an Unassessed district has no factor table. */}
+        {factorMeta.simulated && "The factor values are simulated. "}
         Source of the factor values: {factorMeta.source}.
       </p>
 
