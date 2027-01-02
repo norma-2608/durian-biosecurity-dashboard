@@ -57,7 +57,7 @@ export function DistrictRecords({
   const [genus, ...species] = disease.split(" ");
 
   return (
-    <div className="mt-6 border-t border-stone-200 pt-4">
+    <div>
       <p className="text-sm text-stone-800">
         Disease and farm records for{" "}
         <span className="font-semibold">{displayName}</span>. They are not used

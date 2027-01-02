@@ -9,8 +9,10 @@ import { LocationFilter } from "@/components/location-filter";
 import { MethodologyPanel } from "@/components/methodology-panel";
 import { RiskRegister } from "@/components/risk-register";
 import {
+  DETAIL_BUTTON,
   SELECTED_AREA_ID,
   SelectedAreaPanel,
+  type DistrictDetail,
 } from "@/components/selected-area-panel";
 import { SummaryCards } from "@/components/summary-cards";
 import type {
@@ -35,7 +37,7 @@ const RiskMap = dynamic(
   },
 );
 
-// Browser only, and fetched once a district is chosen: Recharts is large.
+// Browser only, and fetched when its pop-up is opened: Recharts is large.
 const ClimateCharts = dynamic(
   () =>
     import("@/components/climate-chart").then((module) => module.ClimateCharts),
@@ -72,10 +74,7 @@ class PanelBoundary extends Component<
 }
 
 /** The pop-ups. One value, so only one can be open at a time. */
-type OpenDetail = "register" | "method";
-
-const BUTTON =
-  "cursor-pointer rounded-md border border-forest-800 bg-white px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
+type OpenDetail = DistrictDetail | "register" | "method";
 
 type DashboardProps = Pick<
   DashboardData,
@@ -124,6 +123,11 @@ export function Dashboard({
     });
     document.getElementById(SELECTED_AREA_ID)?.focus();
   };
+
+  // Pop-ups about a district name it: "Climate charts: Raub, Pahang".
+  const districtName =
+    selectedArea &&
+    `${selectedArea.location.displayName}, ${selectedArea.location.state}`;
 
   return (
     <div className="space-y-6">
@@ -189,40 +193,9 @@ export function Dashboard({
           assessmentPeriod={assessmentPeriod}
           factorLabels={factorLabels}
           climateMeanings={climateMeanings}
+          onOpen={open}
         />
       </div>
-
-      <section
-        aria-labelledby="records-heading"
-        className="min-w-0 rounded-lg border border-stone-200 bg-white p-4 sm:p-6"
-      >
-        <h2 id="records-heading" className="font-semibold text-forest-800">
-          Climate, disease and farm records
-        </h2>
-        {selectedArea ? (
-          <>
-            <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
-              <ClimateCharts
-                area={selectedArea}
-                climate={climate}
-                climateMeta={climateMeta}
-              />
-            </PanelBoundary>
-            {/* Outside the boundary, so a chart failure does not hide them. */}
-            <DistrictRecords
-              area={selectedArea}
-              disease={disease}
-              diseaseMeta={diseaseMeta}
-              farmMeta={farmMeta}
-            />
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-stone-600">
-            Choose a district from the menu, the map or the risk register to
-            see its climate, disease and farm records.
-          </p>
-        )}
-      </section>
 
       <div>
         <div className="flex flex-wrap gap-3">
@@ -230,7 +203,7 @@ export function Dashboard({
             type="button"
             aria-haspopup="dialog"
             onClick={(event) => open("register", event)}
-            className={BUTTON}
+            className={DETAIL_BUTTON}
           >
             Open risk register ({areas.length} districts)
           </button>
@@ -238,7 +211,7 @@ export function Dashboard({
             type="button"
             aria-haspopup="dialog"
             onClick={(event) => open("method", event)}
-            className={BUTTON}
+            className={DETAIL_BUTTON}
           >
             Method and data sources
           </button>
@@ -262,6 +235,30 @@ export function Dashboard({
         </p>
       </div>
 
+      {selectedArea && openDetail === "climate" && (
+        <DetailDialog title={`Climate charts: ${districtName}`} onClose={close}>
+          <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
+            <ClimateCharts
+              area={selectedArea}
+              climate={climate}
+              climateMeta={climateMeta}
+            />
+          </PanelBoundary>
+        </DetailDialog>
+      )}
+      {selectedArea && openDetail === "records" && (
+        <DetailDialog
+          title={`Disease and farm records: ${districtName}`}
+          onClose={close}
+        >
+          <DistrictRecords
+            area={selectedArea}
+            disease={disease}
+            diseaseMeta={diseaseMeta}
+            farmMeta={farmMeta}
+          />
+        </DetailDialog>
+      )}
       {openDetail === "register" && (
         <DetailDialog title="Risk register" onClose={close}>
           <RiskRegister

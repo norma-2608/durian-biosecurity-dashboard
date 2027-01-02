@@ -2,6 +2,7 @@ import { FactorBreakdown } from "@/components/factor-breakdown";
 import { Recommendations } from "@/components/recommendations";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { formatMonth, formatScore } from "@/lib/format";
+import type { MouseEvent } from "react";
 import type {
   AreaAssessment,
   ClimateClass,
@@ -11,6 +12,17 @@ import type {
 
 /** Where the link under the district menu leads. */
 export const SELECTED_AREA_ID = "selected-area";
+
+/** The pop-ups about the chosen district, and the buttons that open them. */
+export type DistrictDetail = "climate" | "records";
+const DETAIL_BUTTONS: [DistrictDetail, string][] = [
+  ["climate", "Climate charts"],
+  ["records", "Disease and farm records"],
+];
+
+/** Shared with the two buttons under the map. */
+export const DETAIL_BUTTON =
+  "cursor-pointer rounded-md border border-forest-800 bg-white px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
 
 function MissingInputs({
   risk,
@@ -38,6 +50,7 @@ type SelectedAreaPanelProps = {
   factorLabels: Record<FactorKey, string>;
   /** What each climate class means, from risk-config.ts. */
   climateMeanings: Record<ClimateClass, string>;
+  onOpen: (detail: DistrictDetail, event: MouseEvent<HTMLElement>) => void;
 };
 
 /** The chosen district's result and the reasons for it. Engine output only. */
@@ -46,6 +59,7 @@ export function SelectedAreaPanel({
   assessmentPeriod,
   factorLabels,
   climateMeanings,
+  onOpen,
 }: SelectedAreaPanelProps) {
   return (
     <section
@@ -123,6 +137,22 @@ export function SelectedAreaPanel({
               `Based on estimated rainfall for ${formatMonth(assessmentPeriod)}. `}
             Not a measure of disease risk, and not part of the index.
           </p>
+        </div>
+      )}
+
+      {area && (
+        <div className="mt-5 flex flex-col gap-2 border-t border-stone-200 pt-4">
+          {DETAIL_BUTTONS.map(([detail, label]) => (
+            <button
+              key={detail}
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(event) => onOpen(detail, event)}
+              className={DETAIL_BUTTON}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
     </section>
