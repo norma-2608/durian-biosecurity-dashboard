@@ -106,11 +106,17 @@ Each ticket file in `tickets/` has a **Builds** section copied from ARCHITECTURE
 | T11 | Polish | No new files | Empty/error states, mobile layout, focus order, no console errors | Low |
 | T12 | Docs + release | `docs/methodology.md`; README completed | Methodology, setup, limitations and deploy documented; smoke test passed; UAT with one person. **The MVP is complete here.** | Low |
 | T13 | Sign-in (Neon) | `middleware.ts`, `sign-in/page.tsx`, `api/auth/[...path]/route.ts`, `auth.ts`, `auth-paths.ts`, `user-menu.tsx`, `auth-paths.test.ts`, `.env.example`; user + Sign out in `site-header`; adds the Neon SDK | Signed-out visitors sent to sign-in on every page; invited test account signs in and out; no self-registration; no secret in the repo, client bundle or logs; previews use a separate Neon branch; privacy note | **Secrets, privacy** |
-| T14 | Data Map page | `data-map/page.tsx`, `data-map.tsx`, `sources.json` (entries "To verify"); Data Map tab in `site-header` | `/data-map` route; `sources.json` typed and validated at build; keyword search and **category filter only**; empty state; keyboard accessible | Low |
+| T14 | Data Map page | `data-map/page.tsx`, `data-map.tsx`, `source-search.ts`, `source-search.test.ts`, `sources.json` (entries "To verify"); Data Map tab in `site-header`; contacts read from T20's `contacts.json` | `/data-map` route; `sources.json` typed and validated at build; keyword search and **category filter only**; empty state; keyboard accessible | Low |
 | T15 | Verify directory entries | `sources.json` updated | Each contact and link checked against the agency's official website; `lastVerified` recorded; anything not verifiable stays "To verify". **Research may start any time** and is recorded in a project note; it goes into `sources.json` only after T14 | **Data honesty** |
 | T16 | *Optional* scenario control | Nothing until designed | **Blocked** until a design decision is recorded in ARCHITECTURE §4.5; only after T1–T15 pass; never overwrites baseline data | Scope creep |
+| T17 | Live weather and warnings | See `tickets/T17-live-weather.md` | Official MET Malaysia warnings and a 7-day forecast; a failed check never looks like "all clear"; index unchanged | **Data honesty** |
+| T18 | *Optional* AI question box | See `tickets/T18-ask-assistant.md` | Only after T13; answers from dashboard data only; never reachable signed out | **Scientific claims, secrets** |
+| T19 | Simpler main page with pop-up details | See `tickets/T19-simpler-main-page.md` | Detail moves into pop-ups; labels, limits and missing inputs stay visible; scores unchanged | **Data honesty** |
+| T20 | Contacts on the main page | See `tickets/T20-contacts.md` | Checked office details only, with the date; no personal contacts; T14 and T15 reuse `contacts.json` | **Data honesty** |
 
-T1 deploys early on purpose: the book's "test where it will run" lesson (4.13). If time runs short, T14–T16 move to the roadmap without affecting the MVP's acceptance criteria. T13 (sign-in) is the first priority after T12.
+**Build order from 31 December 2026 (scope-change-005): T19 → T20 → T14 → T15 → T17 → T13.** The ticket numbers are not the order. T17 is the first to skip if time is short. T18 is optional and comes only after T13. T16 stays blocked.
+
+T1 deploys early on purpose: the book's "test where it will run" lesson (4.13). If time runs short, any ticket after T12 can move to the roadmap without affecting the MVP's acceptance criteria. T19 is the first priority after T12, and T13 (sign-in) is the last.
 
 ## 6. Definition of done (per ticket)
 

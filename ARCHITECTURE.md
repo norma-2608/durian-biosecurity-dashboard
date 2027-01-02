@@ -1,6 +1,6 @@
 # Architecture: Durian Biosecurity Dashboard
 
-**Status:** v0.13, methodology and README completed (T12); polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
+**Status:** v0.14, sign-in moved to last and the Data Map design settled (§4.4, §15; scope-change-005); methodology and README completed (T12); polish pass (T11, §4.3, §8); recommendations and methodology panel built (T10, §4.2); district records (T9b, §4.2, §8); 21 districts (§5.2) and climate class (§6.5), both built in T4b; real climate data (§5.1); threshold tolerance added (§6.2); sign-in added (§4.6, scope-change-002); aligned with the ticket list (coverage table in §16)
 **Repository:** `durian-biosecurity-dashboard` (GitHub, deployed with Vercel)
 **Scope:** Capstone MVP, as defined in `brief.md`
 **Companion docs:** `brief.md` (scope and requirements, source of truth), `build-playbook.md` (how we build, ticket order), `tickets/` (one file per ticket), `docs/methodology.md` (risk method, data and limitations)
@@ -127,13 +127,14 @@ Leaflet needs `window`, so `risk-map.tsx` is loaded with `next/dynamic(..., { ss
 
 ### 4.4 Second page: Data Map (`/data-map`)
 
-Added on 3 Dec 2026 (§15). Built only after the core dashboard and sign-in (T1–T13) pass.
+Added on 3 Dec 2026 (§15). Built after the core dashboard (T1–T12), T19 and T20, and before sign-in (T13). Public until T13.
 
 - **Purpose:** a directory of official information sources for growers, officers and researchers. For each topic it shows the agency holding the information, its public platform, access type and a suggested next step.
-- **Shape:** the same pattern as the dashboard. `src/app/data-map/page.tsx` (Server Component) loads and validates `sources.json` at build time and passes it to one client component, `data-map.tsx`, which holds two pieces of state: the selected category and the search text. Search and filtering run in the browser; there is no search service or API. Filtering by agency or access type is not in the MVP (brief §18).
+- **Shape:** the same pattern as the dashboard. `src/app/data-map/page.tsx` (Server Component) loads and validates `sources.json` at build time and passes it to one client component, `data-map.tsx`, which holds two pieces of state: the selected category and the search text. Search and filtering run in the browser, through one pure, tested function in `source-search.ts`; there is no search service or API. Results are a list of cards, which read better than a table on a phone. Filtering by agency or access type is not in the MVP (brief §18).
 - **Shared header:** `site-header.tsx` is a **server component** that takes an `active` prop (`"dashboard" | "data-map"`) from each page. It renders the forest-green "DURIAN BIOSECURITY" title band and the tabs, using Next.js `<Link>` and `aria-current="page"` on the active tab. It is built in T1 with one tab (Risk Dashboard); T13 adds the signed-in user and Sign out; T14 adds the Data Map tab. Passing `active` as a prop avoids a second client boundary.
 - **Demonstration banner:** the Data Map lists real agency information, so the banner is not shown there unless a simulated dataset is used on that page.
-- **Verification rule:** an entry's contact and deep link are displayed only when its `lastVerified` date is set. Unverified entries show "To verify" and a "Pending" badge, never a guessed number or URL.
+- **Contacts:** each entry points to an office in T20's `contacts.json` by `contactId`. Contact details are never copied into `sources.json`. An unknown `contactId` stops the build.
+- **Verification rule:** an entry's access type and deep link are displayed only when its `lastVerified` date is set. A contact follows its own `lastVerified` date in `contacts.json`. Unverified entries show "To verify" and a "Pending" badge, never a guessed number or URL.
 - **Not a reporting portal:** "Report a pest or disease" links to the official DOA channel. The app never accepts submissions (brief §15).
 
 ### 4.5 Optional scenario control (T16): not designed yet
@@ -144,7 +145,7 @@ Brief §5 allows an optional scenario control that must not overwrite baseline o
 
 ### 4.6 Access control: sign-in (T13)
 
-Added on 4 Dec 2026 (scope-change-002). Built after the core dashboard (T1–T12) passes. Option A only: gate access, nothing more.
+Added on 4 Dec 2026 (scope-change-002). Built last, after T19, T20, T14, T15 and T17 (scope-change-005); only the optional T18 comes after it. Until then the site is public and holds no personal or restricted data. Option A only: gate access, nothing more.
 
 - **Provider:** Neon's managed sign-in service (Managed Better Auth). It stores users and sessions in a Neon Postgres database in a region close to Malaysia. Package names are confirmed against Neon's documentation at T13.
 - **Neon holds accounts only.** All dashboard and Data Map data stay as static JSON (AD-1). The risk engine, validation and their tests do not change.
@@ -183,7 +184,7 @@ Dashboard (client) → every panel
 | `disease.json` | *Phytophthora* observations: date, incidence, severity per area | Simulated |
 | `farms.json` | Aggregated district-level drainage and vulnerability indicators | Simulated |
 | `risk-factors.json` | Normalised 0–100 risk factors per area and assessment period | Simulated (see §6.3) |
-| `sources.json` | Data Map directory: topic, category, agency, division, platform, access, next step, contact, `lastVerified` | Real agency information, each entry verified by hand from official websites (T15) |
+| `sources.json` | Data Map directory: topic, category, agency, division, platform, access, link, next step, keywords, `contactId`, `lastVerified` | Real agency information, each entry verified by hand from official websites (T15) |
 
 Every file has the same top-level shape, so metadata cannot be forgotten:
 
@@ -369,7 +370,7 @@ durian-biosecurity-dashboard/
 │   │   ├── site-header.tsx      # Server: title band + tabs, `active` prop, signed-in user
 │   │   ├── user-menu.tsx        # Client: user name + Sign out (T13)
 │   │   ├── dashboard.tsx        # Client boundary, selection state
-│   │   ├── data-map.tsx         # Client: category + search state, results table
+│   │   ├── data-map.tsx         # Client: category + search state, results list
 │   │   ├── demo-data-banner.tsx
 │   │   ├── location-filter.tsx
 │   │   ├── summary-cards.tsx
@@ -395,6 +396,7 @@ durian-biosecurity-dashboard/
 │   │   ├── climate-class.ts     # Rainfall → climate class, beside the index (T4b)
 │   │   ├── data-validation.ts   # Parse + validate datasets
 │   │   ├── load-data.ts         # Import JSON → validate → AreaAssessment[]
+│   │   ├── source-search.ts     # Data Map search and category filter: pure (T14)
 │   │   ├── auth.ts              # Server-only Neon sign-in instance (T13)
 │   │   ├── auth-paths.ts        # isPublicPath: pure, tested (T13)
 │   │   └── format.ts            # 1 d.p. scores, units, dates
@@ -408,6 +410,7 @@ durian-biosecurity-dashboard/
 │   ├── data-validation.test.ts  # Bad rows rejected, nulls preserved
 │   ├── load-data.test.ts        # One assessment per area, nothing skipped (T5)
 │   ├── format.test.ts           # 1 d.p. scores, month names (T5)
+│   ├── source-search.test.ts    # Search words, category, no match (T14)
 │   └── auth-paths.test.ts       # Only public paths skip sign-in (T13)
 └── docs/
     └── methodology.md
@@ -482,6 +485,7 @@ Desktop-first single page (brief §9). On mobile, columns stack in the same orde
 | `climate-class` | Vitest | 174.9 → Low; 175 → Moderate; 323.9 → Moderate; 324 → High; `null` → Unassessed; the ten reference districts split five High, five Moderate |
 | `load-data` | Vitest | One assessment per area, in order; no factor record → Unassessed; two records for one area → build fails; a rejected or absent observation → "no valid record", `null` kept (T9b); unknown location → build fails |
 | `format` | Vitest | Scores to 1 d.p.; weights as percentages; month and period names |
+| `source-search` | Vitest | Empty search returns everything; capitals and spaces ignored; every word must match; search and category together; no match → empty list |
 | `auth-paths` | Vitest | `/sign-in` and `/api/auth/*` are public; `/`, `/data-map` and any unknown page are not |
 | Whole app | Manual smoke test (playbook §9) on every Vercel preview | All 21 areas selectable and consistent; Unassessed area visible; no console errors; 404 works; from T13: signed-out visit goes to sign-in, test account signs in and out, no sign-up possible |
 
@@ -580,6 +584,8 @@ These show where the roadmap in brief §16 would attach. None is implemented in 
 | 30 Dec 2026 | **Eleven selected durian-growing districts added and a rainfall-based climate class shown beside the risk index** (owner's decision). The rule was agreed before the new districts' results were known. Built in T4b, before T5 | §5.2, §6.5; brief §5, §8; scope-change-003 |
 | 30 Dec 2026 | **Simulated rainfall factors reordered to follow the real rainfall** (owner's decision). Still invented and set by hand; weights and thresholds unchanged. Bandar Baharu's demonstration index moves from Low to Moderate | §6.3 |
 | 30 Dec 2026 | **T9b District records added** (owner's decision). Brief §6 step 4 asks for climate, disease and farm information together, but no ticket showed the disease and farm records. They go in the climate row, not beside the score, because they do not feed the index | §4.2, §8, §16 |
+| 31 Dec 2026 | **Build order changed: T19, T20, T14, T15, T17, then T13** (owner's decision). Sign-in comes last; ticket numbers stay the same. The optional T18 still comes only after T13. The site is public until then | §4.4, §4.6; scope-change-005 |
+| 31 Dec 2026 | **Data Map design settled.** Contacts come from `contacts.json` by `contactId`; search is one pure function; results are cards; English and Malay search words | §4.4, §5.1, §16; T14 |
 
 New decisions are added here with a date, so the history of the design stays visible to reviewers.
 
@@ -593,7 +599,7 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | --- | --- | --- | --- |
 | `.gitignore` | T1 | | ☑ |
 | `brief.md`, `ARCHITECTURE.md`, `CLAUDE.md`, `docs/build-playbook.md` | T1 | kept in step with the project docs | ☑ |
-| `README.md` | T1 | T12 (limitations, deploy) | ☑ |
+| `README.md` | T1 | T12 (limitations, deploy), T14 (second page) | ☑ |
 | `package.json`, `package-lock.json` | T1 | T7 (Leaflet), T9 (Recharts), T13 (Neon sign-in SDK) | ☑ |
 | `tsconfig.json`, `next.config.ts`, `eslint.config.mjs` | T1 | | ☑ |
 | `vitest.config.ts` | T1 | | ☑ |
@@ -644,7 +650,8 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-engine.ts` | T3 | | ☑ |
 | `climate-class.ts` | T4b | | ☑ |
 | `data-validation.ts` | T4 | T9b (`isDate` shared with `load-data.ts`), T14 (`sources.json`) | ☑ |
-| `load-data.ts` | T5 | T9b (district records) | ☑ |
+| `load-data.ts` | T5 | T9b (district records), T14 (Data Map entries) | ☑ |
+| `source-search.ts` | T14 | | ☐ |
 | `format.ts` | T5 | T8 (weights as percentages), T9b (dates) | ☑ |
 | `auth.ts` | T13 | | ☐ |
 | `auth-paths.ts` | T13 | | ☐ |
@@ -664,7 +671,8 @@ Every file in §7 has exactly one ticket that **builds** it. Later tickets may *
 | `risk-config.test.ts` | T2 | | ☑ |
 | `risk-engine.test.ts` | T3 | | ☑ |
 | `climate-class.test.ts` | T4b | | ☑ |
-| `load-data.test.ts`, `format.test.ts` | T5 | T8 (weights), T9b (district records, dates) | ☑ |
+| `load-data.test.ts`, `format.test.ts` | T5 | T8 (weights), T9b (district records, dates), T14 (Data Map entries) | ☑ |
+| `source-search.test.ts` | T14 | | ☐ |
 | `data-validation.test.ts` | T4 | T14 (`sources.json` cases) | ☑ |
 | `auth-paths.test.ts` | T13 | | ☐ |
 

@@ -91,4 +91,4 @@ A dataset with a structural fault, such as a missing source or an unknown distri
 
 ## Status
 
-The core dashboard (T1 to T12) is built. The MVP is complete once one intended user has done the usability test in [`docs/build-playbook.md`](docs/build-playbook.md) §9. Next is T13, sign-in with invited accounts; until then, anyone with the link can view the live site.
+The core dashboard (T1 to T12) is built. The MVP is complete once one intended user has done the usability test in [`docs/build-playbook.md`](docs/build-playbook.md) §9. Sign-in with invited accounts (T13) is built last; until then, anyone with the link can view the live site.
