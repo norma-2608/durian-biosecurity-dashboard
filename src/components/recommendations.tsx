@@ -7,7 +7,7 @@ import type { RiskAssessment } from "@/types";
  */
 export function Recommendations({ risk }: { risk: RiskAssessment }) {
   return (
-    <div className="mt-5 border-t border-stone-200 pt-4 text-sm">
+    <div className="mt-4 border-t border-stone-200 pt-4 text-sm">
       <h3 className="font-semibold text-stone-800">Indicative action</h3>
       <p className="mt-1 text-base font-semibold">{risk.action}</p>
       <p className="mt-1 text-stone-600">

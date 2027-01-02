@@ -1,11 +1,12 @@
+import type { MouseEvent } from "react";
 import { FactorBreakdown } from "@/components/factor-breakdown";
 import { Recommendations } from "@/components/recommendations";
 import { RiskBadge, riskLabel } from "@/components/risk-badge";
 import { formatMonth, formatScore } from "@/lib/format";
-import type { MouseEvent } from "react";
 import type {
   AreaAssessment,
   ClimateClass,
+  DatasetMeta,
   FactorKey,
   RiskAssessment,
 } from "@/types";
@@ -14,8 +15,9 @@ import type {
 export const SELECTED_AREA_ID = "selected-area";
 
 /** The pop-ups about the chosen district, and the buttons that open them. */
-export type DistrictDetail = "climate" | "records";
+export type DistrictDetail = "factors" | "climate" | "records";
 const DETAIL_BUTTONS: [DistrictDetail, string][] = [
+  ["factors", "Why this rating"],
   ["climate", "Climate charts"],
   ["records", "Disease and farm records"],
 ];
@@ -43,22 +45,85 @@ function MissingInputs({
   );
 }
 
+type RatingDetailProps = {
+  area: AreaAssessment;
+  assessmentPeriod: string;
+  factorLabels: Record<FactorKey, string>;
+  /** What each climate class means, from risk-config.ts. */
+  climateMeanings: Record<ClimateClass, string>;
+  /** Where the factor values and the rainfall come from. */
+  factorMeta: DatasetMeta;
+  climateMeta: DatasetMeta;
+};
+
+/** In a pop-up: the reasons for the chosen district's result. */
+export function RatingDetail({
+  area: { risk, climateClass },
+  assessmentPeriod,
+  factorLabels,
+  climateMeanings,
+  factorMeta,
+  climateMeta,
+}: RatingDetailProps) {
+  return (
+    <>
+      <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-stone-800">
+        Demonstration risk index, {formatMonth(assessmentPeriod)}
+        <RiskBadge label={riskLabel(risk)} />
+      </h3>
+      {risk.status === "assessed" ? (
+        <div className="mt-2">
+          <FactorBreakdown
+            contributions={risk.contributions}
+            score={risk.score}
+            factorLabels={factorLabels}
+          />
+          <p className="mt-1 text-sm text-stone-600">
+            Out of 100. Not a probability or a forecast.
+          </p>
+        </div>
+      ) : (
+        <MissingInputs risk={risk} factorLabels={factorLabels} />
+      )}
+      <p className="mt-2 text-sm text-stone-600">
+        Source of the factor values: {factorMeta.source}.
+      </p>
+
+      <div className="mt-5 border-t border-stone-200 pt-4 text-sm">
+        <h3 className="font-semibold text-stone-800">
+          Climate class (rainfall)
+        </h3>
+        {/* Plain text: the badge colours belong to the risk index. */}
+        <p className="mt-1">
+          <span className="font-bold">{climateClass}</span>:{" "}
+          {climateMeanings[climateClass]}
+        </p>
+        <p className="mt-1 text-stone-600">
+          {climateClass !== "Unassessed" &&
+            `Based on estimated rainfall for ${formatMonth(assessmentPeriod)}. `}
+          Not a measure of disease risk, and not part of the index.
+        </p>
+        <p className="mt-1 text-stone-600">
+          Source of the rainfall: {climateMeta.source}.
+        </p>
+      </div>
+    </>
+  );
+}
+
 type SelectedAreaPanelProps = {
   area: AreaAssessment | undefined;
   assessmentPeriod: string;
   /** The full factor names, from risk-config.ts. */
   factorLabels: Record<FactorKey, string>;
-  /** What each climate class means, from risk-config.ts. */
-  climateMeanings: Record<ClimateClass, string>;
   onOpen: (detail: DistrictDetail, event: MouseEvent<HTMLElement>) => void;
 };
 
-/** The chosen district's result and the reasons for it. Engine output only. */
+/** The chosen district's result and action. Engine output only. */
 export function SelectedAreaPanel({
   area,
   assessmentPeriod,
   factorLabels,
-  climateMeanings,
   onOpen,
 }: SelectedAreaPanelProps) {
   return (
@@ -107,41 +172,25 @@ export function SelectedAreaPanel({
         )}
       </div>
 
-      {area?.risk.status === "assessed" && (
-        <div className="mt-5">
-          <h3 className="text-sm font-semibold text-stone-800">
-            What makes up the index
-          </h3>
-          <FactorBreakdown
-            contributions={area.risk.contributions}
-            score={area.risk.score}
-            factorLabels={factorLabels}
-          />
-        </div>
-      )}
-
       {area && <Recommendations risk={area.risk} />}
 
       {area && (
-        <div className="mt-5 border-t border-stone-200 pt-4 text-sm">
-          <h3 className="font-semibold text-stone-800">
-            Climate class (rainfall)
-          </h3>
+        <div className="mt-4 border-t border-stone-200 pt-4 text-sm">
           {/* Plain text: the badge colours belong to the risk index. */}
-          <p className="mt-1">
-            <span className="font-bold">{area.climateClass}</span>:{" "}
-            {climateMeanings[area.climateClass]}
+          <p>
+            <span className="font-semibold text-stone-800">
+              Climate class (rainfall):
+            </span>{" "}
+            <span className="font-bold">{area.climateClass}</span>
           </p>
           <p className="mt-1 text-stone-600">
-            {area.climateClass !== "Unassessed" &&
-              `Based on estimated rainfall for ${formatMonth(assessmentPeriod)}. `}
             Not a measure of disease risk, and not part of the index.
           </p>
         </div>
       )}
 
       {area && (
-        <div className="mt-5 flex flex-col gap-2 border-t border-stone-200 pt-4">
+        <div className="mt-4 flex flex-col gap-2 border-t border-stone-200 pt-4">
           {DETAIL_BUTTONS.map(([detail, label]) => (
             <button
               key={detail}

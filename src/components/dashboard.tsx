@@ -10,6 +10,7 @@ import { MethodologyPanel } from "@/components/methodology-panel";
 import { RiskRegister } from "@/components/risk-register";
 import {
   DETAIL_BUTTON,
+  RatingDetail,
   SELECTED_AREA_ID,
   SelectedAreaPanel,
   type DistrictDetail,
@@ -80,6 +81,7 @@ type DashboardProps = Pick<
   DashboardData,
   "areas" | "disease" | "assessmentPeriod" | "climate" | "metadata" | "report"
 > & {
+  factorMeta: DatasetMeta;
   climateMeta: DatasetMeta;
   diseaseMeta: DatasetMeta;
   farmMeta: DatasetMeta;
@@ -94,6 +96,7 @@ export function Dashboard({
   climate,
   metadata,
   report,
+  factorMeta,
   climateMeta,
   diseaseMeta,
   farmMeta,
@@ -192,7 +195,6 @@ export function Dashboard({
           area={selectedArea}
           assessmentPeriod={assessmentPeriod}
           factorLabels={factorLabels}
-          climateMeanings={climateMeanings}
           onOpen={open}
         />
       </div>
@@ -235,6 +237,22 @@ export function Dashboard({
         </p>
       </div>
 
+      {selectedArea && openDetail === "factors" && (
+        <DetailDialog
+          title={`Why this rating: ${districtName}`}
+          size="narrow"
+          onClose={close}
+        >
+          <RatingDetail
+            area={selectedArea}
+            assessmentPeriod={assessmentPeriod}
+            factorLabels={factorLabels}
+            climateMeanings={climateMeanings}
+            factorMeta={factorMeta}
+            climateMeta={climateMeta}
+          />
+        </DetailDialog>
+      )}
       {selectedArea && openDetail === "climate" && (
         <DetailDialog title={`Climate charts: ${districtName}`} onClose={close}>
           <PanelBoundary message="The climate charts could not be loaded. The rest of the dashboard still works. Reload the page to try the charts again.">
@@ -265,6 +283,8 @@ export function Dashboard({
             areas={areas}
             disease={disease}
             assessmentPeriod={assessmentPeriod}
+            factorMeta={factorMeta}
+            climateMeta={climateMeta}
             selectedId={selectedId}
             onSelect={chooseFromRegister}
           />

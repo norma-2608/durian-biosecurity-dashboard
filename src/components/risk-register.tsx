@@ -4,6 +4,7 @@ import { formatMonth, formatScore } from "@/lib/format";
 import type {
   AreaAssessment,
   ClimateClass,
+  DatasetMeta,
   FactorKey,
   RiskAssessment,
 } from "@/types";
@@ -111,6 +112,9 @@ type RiskRegisterProps = {
   areas: AreaAssessment[];
   disease: string;
   assessmentPeriod: string;
+  /** Where the factor values and the rainfall come from. */
+  factorMeta: DatasetMeta;
+  climateMeta: DatasetMeta;
   selectedId: string | null;
   /** Called when a row is chosen, also when it is the selected one. */
   onSelect: (id: string) => void;
@@ -121,6 +125,8 @@ export function RiskRegister({
   areas,
   disease,
   assessmentPeriod,
+  factorMeta,
+  climateMeta,
   selectedId,
   onSelect,
 }: RiskRegisterProps) {
@@ -181,6 +187,10 @@ export function RiskRegister({
           the wetter side, Moderate the drier side, and Low is drier than all
           ten. It is not a measure of disease risk and does not change the
           index.
+        </p>
+        <p>
+          Sources: {factorMeta.source} (factor values); {climateMeta.source}{" "}
+          (rainfall).
         </p>
         {/* From `xl` up, every column fits. */}
         <p className="font-semibold text-stone-800 xl:hidden">
